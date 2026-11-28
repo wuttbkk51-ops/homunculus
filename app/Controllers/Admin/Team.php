@@ -25,6 +25,10 @@ class Team extends BaseController
 
     public function store()
     {
+        if ($this->tooManyAttempts('invite-create', 5)) {
+            return redirect()->back()->with('error', 'สร้างคำเชิญบ่อยเกินไป กรุณารอสักครู่');
+        }
+
         $tenantId = service('tenantContext')->tenantId();
 
         try {

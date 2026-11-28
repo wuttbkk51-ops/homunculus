@@ -46,4 +46,13 @@ abstract class BaseController extends Controller
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
     }
+
+    // กันสแปม/กดซ้ำ: คิดตาม user ถ้า login อยู่ ไม่ก็ตาม IP
+    protected function tooManyAttempts(string $action, int $limit = 10, int $seconds = MINUTE): bool
+    {
+        // cache key ห้ามมีอักขระอย่าง : หรือ @ จึง hash ตัวระบุผู้เรียก
+        $key = $action . '-' . md5((string) (auth()->id() ?? $this->request->getIPAddress()));
+
+        return ! service('throttler')->check($key, $limit, $seconds);
+    }
 }

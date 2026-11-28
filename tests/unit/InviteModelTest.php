@@ -38,32 +38,50 @@ final class InviteModelTest extends CIUnitTestCase
 
     public function testFindPendingByTokenUsesHash(): void
     {
-        $token = 'plain-token';
+        $token = $this->token('plain-token');
         $this->seedInvite($token, '+7 days');
 
         $invite = $this->model->findPendingByToken($token);
 
         $this->assertNotNull($invite);
         $this->assertSame(hash('sha256', $token), $invite['token_hash']);
-        $this->assertNull($this->model->findPendingByToken('other-token'));
+        $this->assertNull($this->model->findPendingByToken($this->token('other-token')));
+    }
+
+    public function testMalformedTokenIsRejected(): void
+    {
+        $this->seedInvite($this->token('plain-token'), '+7 days');
+
+        $this->assertNull($this->model->findPendingByToken('plain-token'));
     }
 
     public function testExpiredInviteIsNotFound(): void
     {
-        $this->seedInvite('expired', '-1 day');
+        $this->seedInvite($this->token('expired'), '-1 day');
 
-        $this->assertNull($this->model->findPendingByToken('expired'));
+        $this->assertNull($this->model->findPendingByToken($this->token('expired')));
     }
 
     public function testAcceptedInviteIsNotFound(): void
     {
-        $this->seedInvite('used', '+7 days');
-        $invite = $this->model->findPendingByToken('used');
+        $token  = $this->token('used');
+        $this->seedInvite($token, '+7 days');
+        $invite = $this->model->findPendingByToken($token);
 
-        $this->model->markAccepted((int) $invite['id']);
+        $this->assertTrue($this->model->claim((int) $invite['id']));
 
-        $this->assertNull($this->model->findPendingByToken('used'));
+        $this->assertNull($this->model->findPendingByToken($token));
         $this->assertSame([], $this->model->pending(3));
+    }
+
+    public function testClaimOnlySucceedsOnce(): void
+    {
+        $token = $this->token('once');
+        $this->seedInvite($token, '+7 days');
+        $invite = $this->model->findPendingByToken($token);
+
+        $this->assertTrue($this->model->claim((int) $invite['id']));
+        $this->assertFalse($this->model->claim((int) $invite['id']));
     }
 
     public function testPendingSplitsPlatformAndTenantInvites(): void
@@ -75,6 +93,12 @@ final class InviteModelTest extends CIUnitTestCase
         $this->assertCount(1, $this->model->pending(3));
         $this->assertTrue($this->model->hasPendingFor('staff@demo.local', 3));
         $this->assertFalse($this->model->hasPendingFor('staff@demo.local', null));
+    }
+
+    // token จริงเป็น hex 64 ตัวจาก random_bytes(32)
+    private function token(string $seed): string
+    {
+        return hash('sha256', $seed);
     }
 
     private function seedInvite(string $token, string $expires): void

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\InviteModel;
-use App\Models\TenantModel;
 use App\Models\TenantUserModel;
 use CodeIgniter\Shield\Entities\User;
 use RuntimeException;
+use Throwable;
 
 // คำเชิญเป็นทางเดียวที่สร้าง admin/staff: ไม่มี self-register สำหรับสองบทบาทนี้
 class InviteService
@@ -45,38 +45,75 @@ class InviteService
             ?? throw new RuntimeException('ลิงก์เชิญไม่ถูกต้องหรือหมดอายุแล้ว');
     }
 
-    // สร้างบัญชีจากคำเชิญ แล้วผูก group/membership ตาม role
+    // ผู้ใช้ที่ login อยู่ต้องเป็นอีเมลเดียวกับคำเชิญ, คนใหม่สร้างบัญชีจากฟอร์ม
     public function accept(string $token, array $data): User
     {
         $invite = $this->preview($token);
-        $users  = auth()->getProvider();
+        $db     = db_connect();
+        $db->transBegin();
 
-        if ($users->findByCredentials(['email' => $invite['email']]) !== null) {
-            throw new RuntimeException('อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบ');
+        try {
+            $user = auth()->loggedIn()
+                ? $this->userForInvite($invite)
+                : $this->createUser($invite, $data);
+
+            $user->addGroup($invite['role'] === InviteModel::ROLE_ADMIN ? 'admin' : 'staff');
+
+            if ($invite['role'] === InviteModel::ROLE_STAFF) {
+                $this->joinTenant($user, $invite, (string) ($data['name'] ?? ''));
+            }
+
+            if (! model(InviteModel::class)->claim((int) $invite['id'])) {
+                throw new RuntimeException('คำเชิญนี้ถูกใช้ไปแล้ว');
+            }
+
+            $db->transCommit();
+        } catch (Throwable $error) {
+            $db->transRollback();
+
+            throw $error;
         }
 
-        $user = new User([
+        return $user;
+    }
+
+    private function userForInvite(array $invite): User
+    {
+        $user = auth()->user();
+
+        if (strtolower((string) $user->email) !== $invite['email']) {
+            throw new RuntimeException('บัญชีที่เข้าสู่ระบบไม่ตรงกับอีเมลในคำเชิญ');
+        }
+
+        return $user;
+    }
+
+    private function createUser(array $invite, array $data): User
+    {
+        $users = auth()->getProvider();
+
+        if ($users->findByCredentials(['email' => $invite['email']]) !== null) {
+            throw new RuntimeException('อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบก่อนรับคำเชิญ');
+        }
+
+        $user = $users->createNewUser([
             'email'    => $invite['email'],
             'password' => (string) ($data['password'] ?? ''),
         ]);
 
-        $users->save($user);
+        // users row มีแต่ค่า default (email อยู่ใน auth_identities) จึงต้อง allowEmptyInserts
+        $users->allowEmptyInserts()->save($user);
 
         $user = $users->findById($users->getInsertID());
         $user->activate();
-        $user->addGroup($invite['role'] === InviteModel::ROLE_ADMIN ? 'admin' : 'staff');
-
-        if ($invite['role'] === InviteModel::ROLE_STAFF) {
-            $tenantId = (int) $invite['tenant_id'];
-            service('tenantProvisioning')->addMember($tenantId, (int) $user->id, (string) ($data['name'] ?? ''));
-
-            $tenant = model(TenantModel::class)->find($tenantId);
-            session()->set('tenant_uuid', $tenant['uuid']);
-        }
-
-        model(InviteModel::class)->markAccepted((int) $invite['id']);
 
         return $user;
+    }
+
+    private function joinTenant(User $user, array $invite, string $personName): void
+    {
+        service('tenantProvisioning')->addMember((int) $invite['tenant_id'], (int) $user->id, $personName);
+        service('tenantSession')->enterIfMember((int) $user->id);
     }
 
     // คืน url ให้ UI คัดลอก เพราะยังไม่ได้ต่อ SMTP
