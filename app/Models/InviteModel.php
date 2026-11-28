@@ -17,8 +17,8 @@ class InviteModel extends Model
 
     protected $table         = 'invites';
     protected $useTimestamps = true;
-    protected $allowedFields = ['tenant_id', 'email', 'role', 'token_hash', 'invited_by', 'expires_at', 'accepted_at'];
-    protected array $casts   = ['tenant_id' => '?integer', 'invited_by' => 'integer'];
+    protected $allowedFields = ['tenant_id', 'email', 'role', 'token_hash', 'invited_by', 'max_uses', 'used_count', 'expires_at', 'accepted_at'];
+    protected array $casts   = ['tenant_id' => '?integer', 'invited_by' => 'integer', 'max_uses' => 'integer', 'used_count' => 'integer'];
 
     // ค้นด้วย token จริง แล้วเทียบ hash — DB ไม่เก็บ token
     public function findPendingByToken(string $token): ?array
@@ -30,6 +30,7 @@ class InviteModel extends Model
         return $this->where('token_hash', hash('sha256', $token))
             ->where('accepted_at', null)
             ->where('expires_at >', date('Y-m-d H:i:s'))
+            ->where('used_count <', 'max_uses', false)
             ->first();
     }
 
@@ -39,24 +40,40 @@ class InviteModel extends Model
             ->where('tenant_id', $tenantId)
             ->where('accepted_at', null)
             ->where('expires_at >', date('Y-m-d H:i:s'))
+            ->where('used_count <', 'max_uses', false)
             ->first() !== null;
     }
 
-    // tenantId = null คือคำเชิญ platform admin
+    // tenantId = null คือคำเชิญ platform admin; ยังมีครั้งเหลือและยังไม่หมดอายุ
     public function pending(?int $tenantId): array
     {
         return $this->where('tenant_id', $tenantId)
             ->where('accepted_at', null)
             ->where('expires_at >', date('Y-m-d H:i:s'))
+            ->where('used_count <', 'max_uses', false)
             ->orderBy('id', 'DESC')
             ->findAll();
     }
 
-    // กัน double accept: สำเร็จเฉพาะแถวที่ยังไม่ถูกใช้
+    // นับครั้งแบบ atomic: สำเร็จเฉพาะเมื่อยังมีครั้งเหลือ; ครบแล้วปิดคำเชิญ
     public function claim(int $id): bool
     {
-        $updated = $this->where('accepted_at', null)->update($id, ['accepted_at' => date('Y-m-d H:i:s')]);
+        $builder = $this->db->table($this->table);
+        $builder->where('id', $id)
+            ->where('used_count <', 'max_uses', false)
+            ->set('used_count', 'used_count + 1', false)
+            ->update();
 
-        return $updated && $this->db->affectedRows() === 1;
+        if ($this->db->affectedRows() !== 1) {
+            return false;
+        }
+
+        $invite = $this->find($id);
+
+        if ($invite !== null && (int) $invite['used_count'] >= (int) $invite['max_uses']) {
+            $this->update($id, ['accepted_at' => date('Y-m-d H:i:s')]);
+        }
+
+        return true;
     }
 }

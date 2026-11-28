@@ -11,6 +11,7 @@ HMVC SaaS framework บน **CodeIgniter 4.7 + Shield 1.4 + AdminLTE 4 / Bootstr
 ```bash
 composer install                 # ติดตั้ง + copy AdminLTE assets + ดาวน์โหลด vendor assets
 php spark migrate --all          # migrate ทุก namespace (app + modules)
+php spark db:seed Roles          # role → permission เริ่มต้น (แก้ต่อได้ใน DB)
 php spark db:seed DemoAccounts   # superadmin/owner/staff ตัวอย่าง (@demo.local)
 php spark serve                  # http://localhost:8080
 composer test                    # PHPUnit (ไม่เก็บ coverage)
@@ -74,7 +75,7 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 | Auth / login / group | `app/Config/Auth.php`, `app/Config/AuthGroups.php` (Shield) |
 | Tenant / Branch / People | `app/Database/Migrations/*_CreateTenantsAndBranches.php`, `*_CreatePeopleAndTenantUsers.php` |
 | Address (canonical) | `app/Database/Migrations/*_CreateAddresses.php` |
-| Tenant RBAC | `app/Database/Migrations/*_CreateTenantRolesAndUserPermissions.php` |
+| Role / Permission (DB) | `app/Database/Migrations/*_CreateRoles.php`, `app/Models/RoleModel.php`, `app/Services/PermissionService.php`, filter `can:` |
 | UUID v7 helper | `uuid()` ใน `app/Common.php` |
 | Asset helper | `vendor('adminlte/css/adminlte.min.css')` ใน `app/Common.php` |
 | Login gate | `app/Filters/AppFilter.php` (ผูกที่ `$globals` ใน `app/Config/Filters.php`) |

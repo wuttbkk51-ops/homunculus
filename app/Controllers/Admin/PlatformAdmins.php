@@ -29,6 +29,7 @@ class PlatformAdmins extends BaseController
             $invite = service('invites')->invitePlatformAdmin(
                 (string) $this->request->getPost('email'),
                 (int) auth()->id(),
+                (int) ($this->request->getPost('max_uses') ?: 1),
             );
         } catch (Throwable $exception) {
             return redirect()->back()->withInput()->with('error', $exception->getMessage());

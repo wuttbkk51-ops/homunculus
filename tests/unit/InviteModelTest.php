@@ -21,7 +21,7 @@ final class InviteModelTest extends CIUnitTestCase
 
         $db = Database::connect('tests');
         $db->query('DROP TABLE IF EXISTS db_invites');
-        $db->query('CREATE TABLE db_invites (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER, email TEXT NOT NULL, role TEXT NOT NULL, token_hash TEXT NOT NULL, invited_by INTEGER NOT NULL, expires_at TEXT NOT NULL, accepted_at TEXT, created_at TEXT, updated_at TEXT)');
+        $db->query('CREATE TABLE db_invites (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER, email TEXT NOT NULL, role TEXT NOT NULL, token_hash TEXT NOT NULL, invited_by INTEGER NOT NULL, max_uses INTEGER NOT NULL DEFAULT 1, used_count INTEGER NOT NULL DEFAULT 0, expires_at TEXT NOT NULL, accepted_at TEXT, created_at TEXT, updated_at TEXT)');
 
         Factories::injectMock('models', InviteModel::class, new FakeInviteModel());
 
@@ -84,6 +84,21 @@ final class InviteModelTest extends CIUnitTestCase
         $this->assertFalse($this->model->claim((int) $invite['id']));
     }
 
+    public function testMultiUseInviteIsClaimedUntilLimit(): void
+    {
+        $token = $this->token('multi');
+        $this->model->insert($this->row('team@demo.local', 'staff', 3, '+7 days', $token, 2));
+        $invite = $this->model->findPendingByToken($token);
+
+        $this->assertTrue($this->model->claim((int) $invite['id']));
+        $this->assertNotNull($this->model->findPendingByToken($token));
+        $this->assertTrue($this->model->claim((int) $invite['id']));
+
+        // ครบจำนวนแล้ว: ค้นไม่เจอและกดซ้ำไม่ได้
+        $this->assertNull($this->model->findPendingByToken($token));
+        $this->assertFalse($this->model->claim((int) $invite['id']));
+    }
+
     public function testPendingSplitsPlatformAndTenantInvites(): void
     {
         $this->model->insert($this->row('admin@demo.local', 'admin', null, '+7 days'));
@@ -106,7 +121,7 @@ final class InviteModelTest extends CIUnitTestCase
         $this->model->insert($this->row('staff@demo.local', 'staff', 3, $expires, $token));
     }
 
-    private function row(string $email, string $role, ?int $tenantId, string $expires, ?string $token = null): array
+    private function row(string $email, string $role, ?int $tenantId, string $expires, ?string $token = null, int $maxUses = 1): array
     {
         return [
             'tenant_id'  => $tenantId,
@@ -114,6 +129,7 @@ final class InviteModelTest extends CIUnitTestCase
             'role'       => $role,
             'token_hash' => hash('sha256', $token ?? $email),
             'invited_by' => 1,
+            'max_uses'   => $maxUses,
             'expires_at' => date('Y-m-d H:i:s', strtotime($expires)),
         ];
     }

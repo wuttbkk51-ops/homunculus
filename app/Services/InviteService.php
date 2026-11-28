@@ -14,9 +14,10 @@ use Throwable;
 class InviteService
 {
     public const LIFETIME_DAYS = 7;
+    public const MAX_USES      = 100;
 
     // superadmin เท่านั้น (permission ตรงตัว ไม่ได้อยู่ใน group admin)
-    public function invitePlatformAdmin(string $email, int $invitedBy): array
+    public function invitePlatformAdmin(string $email, int $invitedBy, int $maxUses = 1): array
     {
         $inviter = $this->requireUser($invitedBy);
 
@@ -24,11 +25,11 @@ class InviteService
             throw new RuntimeException('คุณไม่มีสิทธิ์เชิญ platform admin');
         }
 
-        return $this->create($email, InviteModel::ROLE_ADMIN, null, $invitedBy);
+        return $this->create($email, InviteModel::ROLE_ADMIN, null, $invitedBy, $maxUses);
     }
 
     // ตัดสินด้วย permission (role ไหนมีสิทธิ์ก็เชิญได้) + ต้องเป็นสมาชิก tenant นั้น
-    public function inviteStaff(string $email, int $tenantId, int $invitedBy): array
+    public function inviteStaff(string $email, int $tenantId, int $invitedBy, int $maxUses = 1): array
     {
         $inviter = $this->requireUser($invitedBy);
 
@@ -37,7 +38,7 @@ class InviteService
             throw new RuntimeException('คุณไม่มีสิทธิ์เชิญ staff ใน tenant นี้');
         }
 
-        return $this->create($email, InviteModel::ROLE_STAFF, $tenantId, $invitedBy);
+        return $this->create($email, InviteModel::ROLE_STAFF, $tenantId, $invitedBy, $maxUses);
     }
 
     public function preview(string $token): array
@@ -118,12 +119,16 @@ class InviteService
     }
 
     // คืน url ให้ UI คัดลอก เพราะยังไม่ได้ต่อ SMTP
-    private function create(string $email, string $role, ?int $tenantId, int $invitedBy): array
+    private function create(string $email, string $role, ?int $tenantId, int $invitedBy, int $maxUses = 1): array
     {
         $email = strtolower(trim($email));
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             throw new RuntimeException('อีเมลไม่ถูกต้อง');
+        }
+
+        if ($maxUses < 1 || $maxUses > self::MAX_USES) {
+            throw new RuntimeException('จำนวนครั้งที่ใช้ได้ต้องอยู่ระหว่าง 1-' . self::MAX_USES);
         }
 
         if (auth()->getProvider()->findByCredentials(['email' => $email]) !== null) {
@@ -143,6 +148,7 @@ class InviteService
             'role'       => $role,
             'token_hash' => hash('sha256', $token),
             'invited_by' => $invitedBy,
+            'max_uses'   => $maxUses,
             'expires_at' => $expiresAt,
         ]);
 

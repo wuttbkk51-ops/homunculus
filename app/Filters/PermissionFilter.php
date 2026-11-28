@@ -8,12 +8,12 @@ use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
-// ใช้แทน filter `permission:` ของ Shield เพราะเราเก็บ permission ของ role ใน DB ไม่ใช่ config matrix
+// alias `can:` — ใช้แทน `permission:` ของ Shield เพราะ Registrar ของ Shield ทับ alias นั้นและอ่าน config matrix
 class PermissionFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
-        // route เขียนได้ทั้ง 'permission:a.b.c' และ 'permission:a.b.c,a.b.d'
+        // route เขียนได้ทั้ง 'can:a.b.c' และ 'can:a.b.c,a.b.d'
         $permissions = is_array($arguments) ? $arguments : explode(',', (string) $arguments);
         $user        = auth()->user();
 

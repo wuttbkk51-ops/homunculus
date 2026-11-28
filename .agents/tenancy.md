@@ -17,8 +17,9 @@
 
 | ชั้น | group | ใคร | กฎ |
 |---|---|---|---|
-| Platform | `admin` | superadmin (คนแรก) + admin ที่ถูกเชิญ | ห้ามมีแถวใน `tenant_users`; เชิญ admin ได้เฉพาะคนที่มี permission `users.manage-admins` |
-| Tenant | `owner` | เจ้าของ tenant (จาก register) | เชิญ staff ได้เฉพาะ owner ของ tenant นั้น |
+| Platform | `superadmin` | คนแรกของระบบ | ห้ามมีแถวใน `tenant_users`; เชิญ admin ได้ (`platform.admins.manage`) |
+| Platform | `admin` | admin ที่ถูกเชิญ | ดูหน้า platform ได้ แต่เชิญ admin ไม่ได้ |
+| Tenant | `owner` | เจ้าของ tenant (จาก register) | มี `tenant.*` จึงเชิญ staff ได้ |
 | Tenant | `staff` | พนักงานที่ถูกเชิญ | เข้าได้เฉพาะ tenant ที่มี membership |
 
 - `defaultGroup` = `owner` (สมัครปกติ = สร้าง tenant ใหม่ + สาขา HQ)
@@ -43,7 +44,8 @@ $ctx->userId();       // int
 ### filter
 - `auth` (Shield) → ตรวจ login
 - `tenant` → resolve context, ตรวจ membership ด้วย `TenantUserModel::isActiveMember()`, ไม่ผ่านคืน **404** (ไม่ใช่ 403)
-- `permission:<key>` → ตรวจสิทธิ์ (ดู `auth.md`)
+- `can:<key>` → ตรวจสิทธิ์จาก role ใน DB (ดู `auth.md`)
+- การเชิญ staff ตัดสินด้วย `tenant.team.invite` + membership ไม่ใช่ group `owner`
 - ลำดับต้องเป็น `auth` → `tenant` → `permission`
 
 ### ทรัพยากรที่ต้องแยก tenant

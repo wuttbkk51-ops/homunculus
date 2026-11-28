@@ -39,8 +39,8 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'appfilter'     => AppFilter::class,
         'tenant'        => TenantFilter::class,
-        // แทน `permission:` ของ Shield: อ่านสิทธิ์จาก role ใน DB
-        'permission'    => PermissionFilter::class,
+        // `permission:` ของ Shield อ่าน config matrix (Registrar ทับ alias นี้ไม่ได้) จึงใช้ `can:` ของเรา
+        'can'           => PermissionFilter::class,
     ];
 
     /**

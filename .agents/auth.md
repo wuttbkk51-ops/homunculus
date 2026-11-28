@@ -1,88 +1,52 @@
-# auth — platform auth + tenant RBAC
+# auth — platform auth + role/permission
 
 ## กฎ
 
-### สองระดับ แยกกันชัด
-| ระดับ | เก็บที่ | ใช้ทำอะไร |
+### สองชั้น
+| ชั้น | เก็บที่ | ใช้ทำอะไร |
 |---|---|---|
-| **Platform** (Shield) | `users`, `auth_groups_users` + `app/Config/AuthGroups.php` | ใครเข้าระบบได้, superadmin ของ platform |
-| **Tenant RBAC** | `tenant_roles.permissions`, `user_permissions` | ผู้ใช้คนนี้ทำอะไรได้ใน tenant/สาขานี้ |
+| **ตัวตน/auth** | Shield: `users`, `auth_identities`, `auth_groups_users` | ใครเข้าระบบได้ และถือ role อะไร |
+| **role → permission** | ตาราง `roles` (JSON) | role หนึ่งทำอะไรได้ |
 
-- ห้ามขยาย `AuthGroups` ของ Shield เพื่อทำสิทธิ์ระดับ tenant — ใช้ตารางที่มีอยู่แล้ว
-- module ใหม่ประกาศ permission key ของตัวเองใน `modules/<X>/README.md` + ในตัวเลือกหน้า role
+- **role คือชุด permission ล้วน ๆ** — ชื่อ role ตรงกับ Shield group (`superadmin`, `admin`, `owner`, `staff`)
+- `app/Config/AuthGroups.php` เก็บแค่รายชื่อ role + `defaultGroup`; **ห้ามใส่ `$matrix`/`$permissions` ใน config**
+  (แก้ permission ที่ DB หรือ seed ใหม่เท่านั้น — ผู้ใช้แก้เองได้โดยไม่ต้อง deploy)
+- ค่าเริ่มต้นของ role มาจาก seeder `Roles`; ถ้า role มีอยู่แล้ว seeder จะไม่ทับ
 
-### โครง permission
-- รูปแบบ `domain.entity.action`: `inventory.products.update`, `account.invoices.view`
-- wildcard ใช้ได้: `inventory.*` (ทั้ง module), `inventory.products.*` (ทั้ง entity)
-- เก็บเป็น JSON grant/deny:
-  ```json
-  { "grant": ["inventory.products.*", "account.invoices.view"],
-    "deny":  ["inventory.products.delete"] }
-  ```
-- **deny ชนะ grant เสมอ** ; สิทธิ์รวม = role permission ∪ `user_permissions.extra_permissions`
-- wildcard ที่เฉพาะเจาะจงกว่าชนะ: `inventory.products.delete` มีน้ำหนักกว่า `inventory.*`
+### รูปแบบ permission
+`<module>.<action>.<scope>` เช่น `tenant.team.invite`, `platform.admins.manage`
+
+- wildcard ท้าย: `tenant.*` (ทุกอย่างใน module tenant), `*` เดี่ยว = ทุกสิทธิ์
+- ตัวพิมพ์เล็กเสมอ, คั่นด้วยจุด, ไม่มี deny (grant อย่างเดียว) — จะถอนสิทธิ์ให้ลบออกจาก role
+- permission ของ module ใหม่ประกาศใน `modules/<X>/README.md` และเพิ่มเข้า role ที่ควรมี
 
 ### การตรวจสิทธิ์
-- ตรวจที่ **filter** (`permission:<key>`) หรือ `service('permission')->can($key)` ใน controller
-- ห้ามตรวจสิทธิ์ใน view เพื่อซ่อนปุ่มแล้วถือว่าปลอดภัย — ต้องตรวจที่ server ทุกครั้ง
-- ซ่อนปุ่มใน view ได้ แต่ต้องมี filter/check ใน controller ด้วย
-- `tenant_roles` ของ tenant หนึ่งห้ามอ้างถึง tenant อื่น (FK + ตรวจตอนบันทึก)
+- route filter: `can:<permission>` (ไฟล์ `app/Filters/PermissionFilter.php`)
+- controller/service: `service('permissions')->can(auth()->user(), '<permission>')`
+- view: helper `can('<permission>')` ใช้ซ่อนเมนูเท่านั้น — server ต้องตรวจซ้ำทุกครั้ง
 
-### filter: global ก่อน, route group เมื่อจำเป็น
-- **`auth` ประกาศที่ global** — `appfilter` ใน `app/Config/Filters.php` (`$globals`) กันทุก request อยู่แล้ว อย่าเขียนซ้ำใน route
-- `permission:*` ใส่ใน group เมื่อ resource นั้นมีสิทธิ์แยกจริง ๆ — สิทธิ์ระดับเดียวกับ global ไม่ต้องเขียน
-- ใช้ `$filters->filters` (pattern-based) เมื่อต้องกันเฉพาะบาง path ที่ไม่ใช่ทั้งโซน
+> อย่าใช้ `permission:` ของ Shield: Registrar ของ Shield merge alias ทับของเรา และมันอ่าน config matrix ที่ว่างอยู่
+
+### filter
+- auth (global) → `appfilter` ใน `app/Config/Filters.php`
+- `tenant` → resolve tenant + ตรวจ membership (404 ถ้าไม่ใช่สมาชิก)
+- `can:<permission>` → 403 เมื่อ role ไม่มีสิทธิ์
+- ลำดับ: auth → tenant → can
+
+### ตัวอย่าง
 ```php
-// app/Config/Filters.php — ที่เดียวที่ประกาศ auth
-public array $globals = [
-    'before' => [
-        'csrf',
-        'appfilter' => ['except' => ['/', 'login*', 'logout', 'register*', 'auth/a/*']],
-    ],
-];
+// route: resource ระดับ tenant
+$routes->post('team/invite', 'Team::store', ['filter' => ['tenant', 'can:tenant.team.invite']]);
 
-// app/Config/Routes.php — เขียน group ให้สั้น ไม่ต้องมี auth ซ้ำ
-$routes->group('inventory', ['namespace' => 'Modules\Inventory\Controllers\Admin'], static function ($routes) {
-    $routes->group('products', ['filter' => 'permission:inventory.products'], static function ($routes) {
-        $routes->get('', 'ProductController::index');
-        $routes->post('', 'ProductController::store');
-        $routes->delete('(:num)', 'ProductController::destroy');
-    });
-});
-```
-
-### adapter กับ Shield (ห้ามแก้ vendor)
-- ใช้ `auth()` helper ตามปกติ; ถ้าต้องการพฤติกรรมพิเศษ ให้ subclass/adapter ใน `app/Core/Auth/`
-- Shield config แก้ได้ (`app/Config/Auth.php` — เป็นไฟล์โปรเจกต์ ไม่ใช่ vendor)
-
-## ตัวอย่าง
-
-**✗ ใช้ group ของ Shield เป็นสิทธิ์ tenant**
-```php
-if (! auth()->user()->inGroup('admin')) { ... }   // ผูกกับ tenant ไม่ได้
-```
-
-**✓ ตรวจที่ permission ของ tenant**
-```php
-if (! service('permission')->can('inventory.products.update')) { ... }
-```
-
-**✗ ซ่อนปุ่มอย่างเดียว**
-```php
-<?php if ($canEdit): ?><button>ลบ</button><?php endif ?>
-```
-
-**✓ ซ่อน + กันที่ route/controller**
-```php
-// กันที่ระดับ resource group ครั้งเดียว
-$routes->group('products', ['filter' => 'permission:inventory.products'], static function ($routes) {
-    $routes->delete('(:num)', 'ProductController::destroy');
-});
+// service: เชิญ staff = permission + ต้องเป็นสมาชิก tenant นั้น (ไม่ยึด group owner)
+if (! service('permissions')->can($inviter, 'tenant.team.invite')
+    || ! model(TenantUserModel::class)->isActiveMember($invitedBy, $tenantId)) {
+    throw new RuntimeException('คุณไม่มีสิทธิ์เชิญ staff ใน tenant นี้');
+}
 ```
 
 ## เช็คลิสต์ก่อน commit
-- [ ] permission key ใหม่ลงใน README ของ module
-- [ ] auth มาจาก global ; route group มีเฉพาะ `permission:...` ที่ต่างจริง (ไม่กระจายราย action)
-- [ ] ไม่ได้ใช้ Shield group แทน tenant role
-- [ ] route group ใช้ `namespace` = `...\Controllers\Admin` และ URL ไม่มี `admin`
-- [ ] ตรวจ deny ก่อน grant ใน resolver
+- [ ] permission key ใหม่ลงใน README ของ module และ role ที่ควรมี (seeder `Roles`)
+- [ ] ไม่มี `$matrix`/`$permissions` ใน config
+- [ ] route ใช้ `can:<key>` ไม่ใช่ `permission:<key>` หรือ `group:<name>`
+- [ ] ตรวจสิทธิ์ที่ server ทุกครั้ง (view แค่ซ่อนปุ่ม)

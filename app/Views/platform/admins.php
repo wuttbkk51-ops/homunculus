@@ -22,10 +22,14 @@
 
         <form action="<?= site_url('platform/admins/invite') ?>" method="post" class="row g-2">
             <?= csrf_field() ?>
-            <div class="col-md-8">
+            <div class="col-md-6">
                 <input type="email" name="email" class="form-control" placeholder="อีเมลของ admin" required>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <input type="number" name="max_uses" class="form-control" value="1" min="1" max="100"
+                       title="จำนวนครั้งที่ใช้ลิงก์ได้ (1 = ครั้งเดียว)">
+            </div>
+            <div class="col-md-3">
                 <button type="submit" class="btn btn-primary w-100">สร้างคำเชิญ</button>
             </div>
         </form>
@@ -45,12 +49,13 @@
         <?php else: ?>
             <table class="table table-sm align-middle mb-0">
                 <thead>
-                    <tr><th>อีเมล</th><th>หมดอายุ</th></tr>
+                    <tr><th>อีเมล</th><th>ใช้แล้ว</th><th>หมดอายุ</th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($invites as $invite): ?>
                     <tr>
                         <td><?= esc($invite['email']) ?></td>
+                        <td><?= esc($invite['used_count'] . '/' . $invite['max_uses']) ?></td>
                         <td><?= esc($invite['expires_at']) ?></td>
                     </tr>
                 <?php endforeach ?>

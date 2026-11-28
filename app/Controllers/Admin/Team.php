@@ -36,6 +36,7 @@ class Team extends BaseController
                 (string) $this->request->getPost('email'),
                 $tenantId,
                 (int) auth()->id(),
+                (int) ($this->request->getPost('max_uses') ?: 1),
             );
         } catch (Throwable $exception) {
             return redirect()->back()->withInput()->with('error', $exception->getMessage());
