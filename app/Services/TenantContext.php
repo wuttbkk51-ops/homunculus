@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Core\Tenant;
+namespace App\Services;
 
 use App\Models\TenantModel;
 use LogicException;
@@ -29,8 +29,7 @@ class TenantContext
             throw new LogicException('ไม่พบ tenant: ต้องมี session tenant_uuid หรือ header ' . self::TENANT_HEADER);
         }
 
-        $tenant = model(TenantModel::class)->select('id')->where('uuid', $tenantUuid)->first();
-
-        return (int) ($tenant['id'] ?? throw new LogicException('ไม่พบ tenant จาก uuid: ' . $tenantUuid));
+        return model(TenantModel::class)->findIdByUuid($tenantUuid)
+            ?? throw new LogicException('ไม่พบ tenant จาก uuid: ' . $tenantUuid);
     }
 }

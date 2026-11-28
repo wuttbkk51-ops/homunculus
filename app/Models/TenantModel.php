@@ -19,4 +19,12 @@ class TenantModel extends Model
         'name'        => 'required|max_length[150]',
         'expire_date' => 'permit_empty|valid_date',
     ];
+
+    // แปลง uuid เป็น id สำหรับ TenantContext — caller ไม่ต้องเขียน query เอง
+    public function findIdByUuid(string $uuid): ?int
+    {
+        $tenant = $this->select('id')->where('uuid', $uuid)->first();
+
+        return $tenant === null ? null : (int) $tenant['id'];
+    }
 }

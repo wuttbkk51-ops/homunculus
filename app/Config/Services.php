@@ -2,7 +2,7 @@
 
 namespace Config;
 
-use App\Core\Tenant\TenantContext;
+use App\Services\TenantContext;
 use CodeIgniter\Config\BaseService;
 
 /**
