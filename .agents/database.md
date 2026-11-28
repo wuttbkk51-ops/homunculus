@@ -9,6 +9,8 @@
 - `down()` ต้องย้อนกลับได้จริง และ drop ตามลำดับ FK (ลูกก่อนพ่อ)
 - 1 migration = 1 เรื่อง (สร้างตาราง / เพิ่มคอลัมน์) ไม่ยัดหลายโดเมนรวมกัน
 - ใช้ Query Builder ของ CI4 (`$this->forge`) — **ห้าม SQL เฉพาะ DB** (dev=SQLite, prod อาจ MySQL/Postgres)
+- **แก้ schema แล้วต้องแก้ Model/Entity ใน commit เดียวกัน** — คอลัมน์ใหม่เข้า `$allowedFields` + `$casts` + validation, คอลัมน์ที่ลบ/เปลี่ยนชื่อต้องออกจาก model ด้วย ไม่งั้นพังเงียบ
+- ถ้าเปลี่ยนชื่อ/ลบคอลัมน์ ให้บอกในข้อความ commit ว่ากระทบไฟล์ไหนบ้าง (กันลืม model ที่ไม่ได้แตะในรอบนั้น)
 
 ### tenant isolation (บังคับ)
 - ตารางที่เป็นข้อมูลของลูกค้า **ต้องมี `tenant_id`** (INT UNSIGNED, FK → `tenants.id`, `CASCADE`)
@@ -65,3 +67,4 @@ class AddLogoToTenants extends Migration { /* addColumn('tenants', 'logo', ...) 
 - [ ] ทุกตารางข้อมูลลูกค้ามี `tenant_id` + composite index
 - [ ] ไม่มี SQL ที่ผูกกับ DB ตัวใดตัวหนึ่ง
 - [ ] ไม่ได้แก้ migration เดิม
+- [ ] Model/Entity ของตารางที่แก้ อัปเดตตามแล้ว (`$allowedFields`, `$casts`, validation)

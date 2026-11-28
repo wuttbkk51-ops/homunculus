@@ -1,6 +1,6 @@
 # AGENTS.md — Homunculus
 
-HMVC SaaS framework บน **CodeIgniter 4.7 + Shield 1.4 + AdminLTE 4 / Bootstrap 5**
+HMVC SaaS framework บน **CodeIgniter 4.7 + Shield 1.4 + AdminLTE 4 / Bootstrap 5 + HTMX / Alpine.js**
 เป้าหมาย: เอาไปต่อยอดเป็น software ระดับ **multi-tenant** และงาน SME ได้จริง
 โดยเพิ่ม module ใหม่ในอนาคตได้โดยไม่ต้องแก้ core
 
@@ -48,6 +48,7 @@ Local dev ใช้ **SQLite3** (`writable/database.db`) ผ่าน `.env` —
 6. **commit ทุกครั้งที่ทำงานเสร็จเป็นก้อน** เพื่อ rollback ได้ (รายละเอียด `.agents/conventions.md`)
 
 7. **test ก่อนส่งงาน** — `composer test` ต้องผ่านถ้าแตะ logic; ถ้าแตะ schema ต้อง `php spark migrate --all` ผ่าน
+   แก้ schema แล้วต้องแก้ Model/Entity ตามใน commit เดียวกัน (`$allowedFields`, `$casts`, validation)
 
 ---
 
@@ -79,6 +80,7 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 | Login gate | `app/Filters/AppFilter.php` |
 | Controller zones | `app/Controllers/Admin/*` (protected), `app/Controllers/Guest/*` (public) — URL ไม่มี `admin` |
 | UI theme | `app/Views/auth/login.php` (AdminLTE 4 reference) |
+| UI toolkit | HTMX + Alpine.js + Tom Select + Tabulator (pure JS, โหลดผ่าน `bin/download-assets.php`) |
 
 ---
 
@@ -106,4 +108,5 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 - [ ] ทุกตารางที่มี `tenant_id` ถูกกรอง tenant ในทุก query
 - [ ] `vendor/` และ `public/assets/vendor/` ไม่ถูกแก้
 - [ ] `php spark migrate --all` ผ่าน (ถ้าแตะ schema) และ `composer test` ผ่าน (ถ้าแตะ logic)
+- [ ] ถ้าแตะ schema: Model/Entity อัปเดตครบ และ view ที่ใช้ซ้ำเป็น partial
 - [ ] commit แล้ว พร้อมข้อความที่บอก "ทำไม"

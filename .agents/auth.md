@@ -29,14 +29,18 @@
 - `tenant_roles` ของ tenant หนึ่งห้ามอ้างถึง tenant อื่น (FK + ตรวจตอนบันทึก)
 
 ### filter ที่ต้องมีใน route
+- filter ประกาศที่ `group` เท่านั้น — ไม่ต้องเขียน `['filter' => ...]` ซ้ำทุก action (ไฟล์ route จะรก)
 ```php
 // URL ไม่มี "admin" — โซน protected มาจาก namespace Controllers\Admin
 $routes->group('inventory', [
     'namespace' => 'Modules\Inventory\Controllers\Admin',
     'filter'    => 'auth,tenant',
 ], static function ($routes) {
-    $routes->get('products', 'ProductController::index', ['filter' => 'permission:inventory.products.view']);
-    $routes->post('products', 'ProductController::store', ['filter' => 'permission:inventory.products.create']);
+    $routes->group('products', ['filter' => 'permission:inventory.products'], static function ($routes) {
+        $routes->get('', 'ProductController::index');
+        $routes->post('', 'ProductController::store');
+        $routes->delete('(:num)', 'ProductController::destroy');
+    });
 });
 ```
 
@@ -63,12 +67,15 @@ if (! service('permission')->can('inventory.products.update')) { ... }
 
 **✓ ซ่อน + กันที่ route/controller**
 ```php
-$routes->delete('products/(:num)', 'ProductController::destroy', ['filter' => 'permission:inventory.products.delete']);
+// กันที่ระดับ resource group ครั้งเดียว
+$routes->group('products', ['filter' => 'permission:inventory.products'], static function ($routes) {
+    $routes->delete('(:num)', 'ProductController::destroy');
+});
 ```
 
 ## เช็คลิสต์ก่อน commit
 - [ ] permission key ใหม่ลงใน README ของ module
-- [ ] route สำคัญมี filter `permission:...` ครบ
+- [ ] resource group มี filter `permission:...` (ไม่กระจายราย action)
 - [ ] ไม่ได้ใช้ Shield group แทน tenant role
 - [ ] route group ใช้ `namespace` = `...\Controllers\Admin` และ URL ไม่มี `admin`
 - [ ] ตรวจ deny ก่อน grant ใน resolver

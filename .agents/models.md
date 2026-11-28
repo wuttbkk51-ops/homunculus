@@ -32,7 +32,9 @@ class ProductModel extends TenantModel   // core: กรอง tenant_id อั�
 - Entity: property typed, ค่าคงที่สถานะเป็น `const` ใน Entity (`Product::STATUS_ACTIVE`)
 - `$useSoftDeletes` เฉพาะตารางที่ต้องกู้คืน; ถ้าเปิด ต้องกรอง `deleted_at` ให้ครบทุก query
 - ห้ามเรียก `Events::trigger()` จาก Model
-- method ที่ไม่ใช่ CRUD ต้องตั้งชื่อบอกเจตนา: `findActiveBySku()` ไม่ใช่ `get()`
+- method ที่ไม่ใช่ CRUD ต้องตั้งชื่อบอกเจตนา: `findActiveBySku()` ไมใช่ `get()`
+- **Model ต้องตาม schema เสมอ**: เพิ่มคอลัมน์ → เพิ่มใน `$allowedFields`/`$casts`/validation, ลบคอลัมน์ → ลบออกจาก model + entity, เปลี่ยนชื่อ → แก้ทั้งคู่ ใน commit เดียวกับ migration
+- ถ้าไม่แก้ตาม schema จะกลายเป็นบักเงียบ (ค่าหายตอน insert/update โดยไม่มี error)
 
 ### Entity
 ```php
@@ -79,4 +81,5 @@ $model->insert(['sku' => $data['sku'], 'name' => $data['name'], 'tenant_id' => $
 - [ ] `$allowedFields` ครบ และไม่มี `tenant_id` จาก input
 - [ ] Model ไม่มี transaction / event / business rule
 - [ ] คอลัมน์ถูกกรอง tenant (ผ่าน `TenantModel` หรือ `where('tenant_id', ...)`)
+- [ ] `$allowedFields` / `$casts` / validation ตรงกับ schema ล่าสุด
 - [ ] validation อยู่ใน Model หรือ FormRequest ไม่ใช่ใน view

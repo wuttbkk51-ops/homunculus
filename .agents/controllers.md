@@ -24,26 +24,34 @@
 ### URL: ห้ามมีคำว่า `admin`
 | Controller | URL |
 |---|---|
-| `Admin\Dashboard::index` | `/dashboard` |
+| `Admin\Dashboard::index` | `/dashboard` (canonical) + `/admin` (ทางเข้าโซน) |
 | `Admin\UserController::index` | `/users` |
 | `Admin\UserController::show(5)` | `/users/5` |
 | `Modules\Inventory\Controllers\Admin\ProductController::index` | `/inventory/products` |
 | `Guest\About::index` | `/about` |
 
 - **`/dashboard` คือหน้าหลักหลัง login** — ตั้ง `Auth.redirects.login = 'dashboard'`
+- **`/admin` เก็บไว้ได้** เป็นทางเข้าหลักของโซน admin เพราะ dashboard คือหน้า default อยู่แล้ว — เป็น URL เดียวที่ยอมให้มีคำว่า `admin`
 - URL ใช้ kebab-case, ไม่มี `admin`/`guest` ใน path, ไม่มีกริยาใน URL (`/users/create` ได้ แต่ `/users/createUser` ไม่ได้)
 - controller ของ module ขึ้นต้น path ด้วยชื่อ module เสมอ (`/inventory/...`) เพื่อไม่ชนกันข้าม module
 - **ห้ามให้ path ซ้ำกันระหว่าง Admin กับ Guest** — ถ้าชน ให้เปลี่ยนชื่อ resource ฝั่ง Guest (เช่น `/pages/about`)
 
-### ลงทะเบียน route
+### ลงทะเบียน route (filter ประกาศครั้งเดียวต่อกลุ่ม)
 - route ของ core อยู่ใน `app/Config/Routes.php`, ของ module อยู่ใน `modules/<X>/Config/Routes.php`
-- ใช้ `group` + `namespace` + `filter` เสมอ (อย่าเขียน route แบนยาว ๆ แล้วลืม filter)
+- **filter ประกาศที่ `group` เท่านั้น** — ห้ามเขียน `['filter' => ...]` ซ้ำทุก route เพราะไฟล์จะรกและอ่านไม่ออกว่าอะไร protected
+- 1 resource = 1 group ย่อย ใส่ `permission:<domain>.<entity>` ครั้งเดียว; action ที่สิทธิ์ต่างจริง ๆ (`approve`, `cancel`) ค่อยเพิ่ม
+- เป้าหมายของไฟล์ route: อ่านแล้วเห็นโครง `โซน → resource → action` ในไม่กี่บรรทัด
 ```php
-// core: ทุก route ในกลุ่มนี้ protected อัตโนมัติ
+// core: protected ทั้งโซน
 $routes->group('', ['namespace' => 'App\Controllers\Admin', 'filter' => 'auth,tenant'], static function ($routes) {
+    $routes->get('admin', 'Dashboard::index');      // ทางเข้าโซน admin
     $routes->get('dashboard', 'Dashboard::index');
-    $routes->get('users', 'UserController::index', ['filter' => 'permission:users.view']);
-    $routes->post('users', 'UserController::store', ['filter' => 'permission:users.create']);
+
+    $routes->group('users', ['filter' => 'permission:users'], static function ($routes) {
+        $routes->get('', 'UserController::index');
+        $routes->get('(:num)', 'UserController::show/$1');
+        $routes->post('', 'UserController::store');
+    });
 });
 
 // module: Admin zone ของ module เอง (URL ไม่มี admin)
@@ -51,7 +59,10 @@ $routes->group('inventory', [
     'namespace' => 'Modules\Inventory\Controllers\Admin',
     'filter'    => 'auth,tenant',
 ], static function ($routes) {
-    $routes->get('products', 'ProductController::index', ['filter' => 'permission:inventory.products.view']);
+    $routes->group('products', ['filter' => 'permission:inventory.products'], static function ($routes) {
+        $routes->get('', 'ProductController::index');
+        $routes->post('', 'ProductController::store');
+    });
 });
 
 // guest: public
@@ -60,7 +71,7 @@ $routes->group('', ['namespace' => 'App\Controllers\Guest'], static function ($r
 });
 ```
 - path ที่รับพารามิเตอร์ใช้ `(:num)` / `(:segment)` ไม่ใช่ regex ยาว
-- ตั้งชื่อ route (`->as('users.index')`) เมื่อต้องเรียกจาก view/redirect หลายที่
+- ตั้งชื่อ route (`->as('users.index')`) เฉพาะที่เรียกจาก view/redirect หลายที่ — ไม่ต้องใส่ทุก route
 
 ### รูปแบบ action
 ```php
@@ -122,14 +133,17 @@ public function store()
 $routes->get('admin/users', 'App\Controllers\Admin\UserController::index');
 ```
 
-**✓ URL สะอาด filter ครบ**
+**✓ URL สะอาด filter ประกาศที่กลุ่มเดียว**
 ```php
-$routes->get('users', 'UserController::index', ['filter' => 'permission:users.view']);
+$routes->group('users', ['filter' => 'permission:users'], static function ($routes) {
+    $routes->get('', 'UserController::index');
+});
 ```
 
 ## เช็คลิสต์ก่อน commit
 - [ ] controller ไม่มี query / transaction / event / business rule
 - [ ] ไฟล์อยู่ใน `Controllers/Admin/` หรือ `Controllers/Guest/` ตามโซนที่ถูกต้อง
 - [ ] URL ไม่มี `admin`/`guest` และไม่ชนกันระหว่างสองโซน
-- [ ] route อยู่ใน group ที่มี `auth,tenant` (Admin) และ action สำคัญมี `permission:*`
+- [ ] route อยู่ใน group ที่มี `auth,tenant` (Admin) และ resource group มี `permission:*`
+- [ ] ไม่มี `['filter' => ...]` ซ้ำในระดับ action ที่ group ประกาศไว้แล้ว
 - [ ] `/dashboard` ยังเข้าถึงได้และเป็นหน้าแรกหลัง login
