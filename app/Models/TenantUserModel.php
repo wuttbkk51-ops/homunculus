@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use CodeIgniter\Model;
-
 // สะพานระหว่าง Shield user กับ tenant; 1 user ซ้ำใน tenant เดียวไม่ได้ (unique tenant_id+user_id)
-class TenantUserModel extends Model
+class TenantUserModel extends TenantScopedModel
 {
     protected $table         = 'tenant_users';
     protected $useTimestamps = true;

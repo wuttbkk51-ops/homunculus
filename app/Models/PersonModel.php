@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use CodeIgniter\Model;
-
-class PersonModel extends Model
+class PersonModel extends TenantScopedModel
 {
     protected $table         = 'people';
     protected $useTimestamps = true;

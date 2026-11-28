@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use CodeIgniter\Model;
-
 // tenant_id ต้องมาจาก service ไม่ใช่ input ผู้ใช้
-class BranchModel extends Model
+class BranchModel extends TenantScopedModel
 {
     protected $table         = 'branches';
     protected $useTimestamps = true;

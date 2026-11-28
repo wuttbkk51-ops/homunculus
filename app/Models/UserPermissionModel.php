@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use CodeIgniter\Model;
-
 // branch_id = null คือสิทธิ์ระดับ tenant; grant/deny ใน extra_permissions ใช้ทับสิทธิ์จาก role
-class UserPermissionModel extends Model
+class UserPermissionModel extends TenantScopedModel
 {
     protected $table         = 'user_permissions';
     protected $useTimestamps = true;

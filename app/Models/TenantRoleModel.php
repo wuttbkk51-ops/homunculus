@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use CodeIgniter\Model;
-
-// tenant_id = null คือ role กลางของ platform; ชื่อ role ห้ามซ้ำใน tenant เดียวกัน
-class TenantRoleModel extends Model
+// tenant_id = null คือ role กลางของ platform (forTenant จะไม่เห็น role กลาง); ชื่อ role ห้ามซ้ำใน tenant เดียวกัน
+class TenantRoleModel extends TenantScopedModel
 {
     protected $table         = 'tenant_roles';
     protected $useTimestamps = true;
