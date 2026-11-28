@@ -4,10 +4,9 @@
 
 ### TenantContext (service)
 - ที่เดียวที่รู้ว่า "ตอนนี้คือ tenant ไหน": `app/Services/TenantContext.php` — ผูกเป็น `service('tenantContext')` ใน `app/Config/Services.php`
-- resolve ตามลำดับ (หยุดที่ตัวแรกที่ได้):
-  1. session `tenant_uuid` (เว็บ ผู้ใช้เลือกจากหน้า UI)
-  2. header `X-Tenant-Uuid` (API) — เป็นเพียง "ตัวเลือก tenant" ไม่ใช่ credential
-  3. ไม่พบ → filter `tenant` คืน 404
+- อ่านจาก **session `tenant_uuid` เท่านั้น** (server เขียนค่าตอนผู้ใช้เลือก tenant)
+- **ห้ามรับ tenant จาก header/query/body** — client ปลอมได้; API ต้องผูก tenant กับ token/api key ไม่ใช่ header
+- ไม่มี/รูปแบบผิด/ไม่มีใน DB → filter `tenant` คืน 404
 - แปลง uuid → id ผ่าน `TenantModel::findIdByUuid()` เท่านั้น (ห้ามเขียน query นอก Model)
 - **uuid ที่ถูกต้องไม่ได้แปลว่า user เป็นสมาชิก**: filter `tenant` ต้องเรียก `TenantUserModel::isActiveMember()` ทุกครั้ง
 - **ห้ามอ่าน `tenant_id` จาก request body/query string** (ผู้ใช้ปลอมได้)

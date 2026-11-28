@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 use App\Models\TenantModel;
 use CodeIgniter\Config\Factories;
-use CodeIgniter\HTTP\IncomingRequest;
-use CodeIgniter\HTTP\URI;
-use CodeIgniter\HTTP\UserAgent;
 use CodeIgniter\Test\CIUnitTestCase;
-use Config\App;
 use Config\Database;
 use Config\Services;
 use Tests\Support\Models\FakeTenantModel;
@@ -73,20 +69,23 @@ final class TenantScopedModelTest extends CIUnitTestCase
         $this->assertSame(11, (int) $row['tenant_id']);
     }
 
-    public function testTenantFromApiHeader(): void
+    public function testHeaderIsIgnored(): void
     {
-        service('superglobals')->setServer('HTTP_X_TENANT_UUID', strtoupper(self::TENANT_UUID));
-
-        // header ถูกอ่านตอนสร้าง request จึงต้องสร้างใหม่หลังตั้งค่า superglobals
-        Services::injectMock('request', new IncomingRequest(
-            config(App::class),
-            new URI('http://localhost/'),
-            'php://input',
-            new UserAgent(),
-        ));
+        // header เป็นค่าจาก client จึงต้องไม่มีผลต่อการเลือก tenant
+        service('superglobals')->setServer('HTTP_X_TENANT_UUID', self::TENANT_UUID);
         Services::resetSingle('tenantContext');
 
-        $this->assertSame(11, service('tenantContext')->tenantId());
+        $this->expectException(LogicException::class);
+        service('tenantContext')->tenantId();
+    }
+
+    public function testInvalidSessionTenantUuidThrows(): void
+    {
+        session()->set('tenant_uuid', 'not-a-uuid');
+        Services::resetSingle('tenantContext');
+
+        $this->expectException(LogicException::class);
+        service('tenantContext')->tenantId();
     }
 
     public function testInsertFillsTenantAndIgnoresCallerValue(): void

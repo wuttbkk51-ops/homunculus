@@ -8,7 +8,7 @@ use CodeIgniter\Model;
 use LogicException;
 
 // ตารางที่มี tenant_id: เติม tenant ตอน insert และกรอง tenant ให้ทุก event
-// tenant มาจาก TenantContext (session / header X-Tenant-Uuid) ไม่ใช่จาก input ผู้ใช้
+// tenant มาจาก TenantContext (session เท่านั้น) ไม่ใช่จาก input ผู้ใช้
 abstract class TenantScopedModel extends Model
 {
     // tenant ของ model instance นี้ ไม่ใช่ของทั้ง request
