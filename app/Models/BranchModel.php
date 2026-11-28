@@ -13,7 +13,7 @@ class BranchModel extends TenantScopedModel
     protected array $casts  = ['tenant_id' => 'integer', 'is_hq' => 'boolean'];
 
     protected $validationRules = [
-        'tenant_id' => 'required|is_natural_no_zero',
+        // ไม่ validate tenant_id: TenantScopedModel เติมให้ตอน insert
         'code'      => 'required|max_length[50]',
         'name'      => 'required|max_length[150]',
     ];

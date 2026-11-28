@@ -13,7 +13,7 @@ class TenantUserModel extends TenantScopedModel
     protected array $casts  = ['tenant_id' => 'integer', 'user_id' => 'integer', 'person_id' => 'integer', 'active' => 'boolean'];
 
     protected $validationRules = [
-        'tenant_id' => 'required|is_natural_no_zero',
+        // ไม่ validate tenant_id: TenantScopedModel เติมให้ตอน insert
         'user_id'   => 'required|is_natural_no_zero',
         'person_id' => 'permit_empty|is_natural_no_zero',
     ];

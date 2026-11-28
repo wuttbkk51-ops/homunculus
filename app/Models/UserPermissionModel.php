@@ -13,7 +13,7 @@ class UserPermissionModel extends TenantScopedModel
     protected array $casts  = ['tenant_id' => 'integer', 'user_id' => 'integer', 'branch_id' => 'integer', 'extra_permissions' => 'json'];
 
     protected $validationRules = [
-        'tenant_id' => 'required|is_natural_no_zero',
+        // ไม่ validate tenant_id: TenantScopedModel เติมให้ตอน insert
         'user_id'   => 'required|is_natural_no_zero',
         'role'      => 'required|max_length[50]',
     ];

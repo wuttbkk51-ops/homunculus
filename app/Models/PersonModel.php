@@ -12,7 +12,7 @@ class PersonModel extends TenantScopedModel
     protected array $casts  = ['tenant_id' => 'integer', 'address_id' => 'integer'];
 
     protected $validationRules = [
-        'tenant_id'  => 'required|is_natural_no_zero',
+        // ไม่ validate tenant_id: TenantScopedModel เติมให้ตอน insert
         'first_name' => 'required|max_length[100]',
         'last_name'  => 'required|max_length[100]',
         'email'      => 'permit_empty|valid_email|max_length[100]',
