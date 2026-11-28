@@ -23,6 +23,11 @@ use CodeIgniter\HotReloader\HotReloader;
  *      Events::on('create', [$myInstance, 'myMethod']);
  */
 
+// login สำเร็จ: ใส่ tenant ของ user ลง session (คนที่ไม่มี tenant เช่น superadmin จะข้าม)
+Events::on('login', static function ($user): void {
+    service('tenantSession')->enterIfMember((int) $user->id);
+});
+
 Events::on('pre_system', static function (): void {
     if (ENVIRONMENT !== 'testing') {
         $value = ini_get('zlib.output_compression');

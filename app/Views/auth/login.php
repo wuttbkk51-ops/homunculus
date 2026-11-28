@@ -104,99 +104,54 @@
           <form action="<?= url_to('login') ?>" method="post">
             <?= csrf_field() ?>
 
-            <!--begin::Email-->
-          <?php $validFields = setting('Auth.validFields'); ?>
+            <!--begin::Login Identifier-->
+            <?php $validFields = setting('Auth.validFields'); ?>
 
-<!--begin::Login Identifier-->
+            <?php if (in_array('email', $validFields, true)) : ?>
+              <label class="visually-hidden" for="loginEmail"><?= lang('Auth.email') ?></label>
+              <div class="input-group mb-3">
+                <input
+                  id="loginEmail"
+                  type="email"
+                  name="email"
+                  class="form-control<?= (session('errors.email') ?? '') !== '' ? ' is-invalid' : '' ?>"
+                  placeholder="<?= lang('Auth.email') ?>"
+                  value="<?= old('email') ?>"
+                  inputmode="email"
+                  autocomplete="email"
+                  required
+                />
+                <div class="input-group-text">
+                  <span class="bi bi-envelope"></span>
+                </div>
+              </div>
+              <?php if ((session('errors.email') ?? '') !== '') : ?>
+                <div class="text-danger small mb-3"><?= esc(session('errors.email')) ?></div>
+              <?php endif ?>
+            <?php endif ?>
 
-<?php if (in_array('email', $validFields, true) && in_array('username', $validFields, true)) : ?>
-
-  <label class="visually-hidden" for="loginField">
-    Email or Username
-  </label>
-
-  <div class="input-group mb-3">
-    <input
-      id="loginField"
-      type="text"
-      name="login"
-      class="form-control<?= (session('errors.login') ?? '') !== '' ? ' is-invalid' : '' ?>"
-      placeholder="Email or Username"
-      value="<?= old('login') ?>"
-      autocomplete="username"
-      required
-    />
-    <div class="input-group-text">
-      <span class="bi bi-person-badge"></span>
-    </div>
-
-    <?php if ((session('errors.login') ?? '') !== '') : ?>
-      <div class="invalid-feedback">
-        <?= esc(session('errors.login')) ?>
-      </div>
-    <?php endif ?>
-  </div>
-
-<?php elseif (in_array('email', $validFields, true)) : ?>
-
-  <label class="visually-hidden" for="loginField">
-    <?= lang('Auth.email') ?>
-  </label>
-
-  <div class="input-group mb-3">
-    <input
-      id="loginField"
-      type="email"
-      name="login"
-      class="form-control<?= (session('errors.login') ?? '') !== '' ? ' is-invalid' : '' ?>"
-      placeholder="<?= lang('Auth.email') ?>"
-      value="<?= old('login') ?>"
-      inputmode="email"
-      autocomplete="email"
-      required
-    />
-    <div class="input-group-text">
-      <span class="bi bi-envelope"></span>
-    </div>
-
-    <?php if ((session('errors.login') ?? '') !== '') : ?>
-      <div class="invalid-feedback">
-        <?= esc(session('errors.login')) ?>
-      </div>
-    <?php endif ?>
-  </div>
-
-<?php elseif (in_array('username', $validFields, true)) : ?>
-
-  <label class="visually-hidden" for="loginField">
-    <?= lang('Auth.username') ?>
-  </label>
-
-  <div class="input-group mb-3">
-    <input
-      id="loginField"
-      type="text"
-      name="login"
-      class="form-control<?= (session('errors.login') ?? '') !== '' ? ' is-invalid' : '' ?>"
-      placeholder="<?= lang('Auth.username') ?>"
-      value="<?= old('login') ?>"
-      autocomplete="username"
-      required
-    />
-    <div class="input-group-text">
-      <span class="bi bi-person"></span>
-    </div>
-
-    <?php if ((session('errors.login') ?? '') !== '') : ?>
-      <div class="invalid-feedback">
-        <?= esc(session('errors.login')) ?>
-      </div>
-    <?php endif ?>
-  </div>
-
-<?php endif ?>
-
-<!--end::Login Identifier-->
+            <?php if (in_array('username', $validFields, true)) : ?>
+              <label class="visually-hidden" for="loginUsername"><?= lang('Auth.username') ?></label>
+              <div class="input-group mb-3">
+                <input
+                  id="loginUsername"
+                  type="text"
+                  name="username"
+                  class="form-control<?= (session('errors.username') ?? '') !== '' ? ' is-invalid' : '' ?>"
+                  placeholder="<?= lang('Auth.username') ?>"
+                  value="<?= old('username') ?>"
+                  autocomplete="username"
+                  required
+                />
+                <div class="input-group-text">
+                  <span class="bi bi-person"></span>
+                </div>
+              </div>
+              <?php if ((session('errors.username') ?? '') !== '') : ?>
+                <div class="text-danger small mb-3"><?= esc(session('errors.username')) ?></div>
+              <?php endif ?>
+            <?php endif ?>
+            <!--end::Login Identifier-->
             <!--end::Email-->
 
             <!--begin::Password-->
