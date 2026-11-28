@@ -77,6 +77,7 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 | UUID v7 helper | `uuid()` ใน `app/Common.php` |
 | Asset helper | `vendor('adminlte/css/adminlte.min.css')` ใน `app/Common.php` |
 | Login gate | `app/Filters/AppFilter.php` |
+| Controller zones | `app/Controllers/Admin/*` (protected), `app/Controllers/Guest/*` (public) — URL ไม่มี `admin` |
 | UI theme | `app/Views/auth/login.php` (AdminLTE 4 reference) |
 
 ---
@@ -88,6 +89,7 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 | [`.agents/conventions.md`](.agents/conventions.md) | ตั้งชื่อ, เรียงโค้ด, comment, git/commit |
 | [`.agents/architecture.md`](.agents/architecture.md) | เพิ่ม module ใหม่, วางไฟล์, ดู sample flow |
 | [`.agents/database.md`](.agents/database.md) | migration, index, tenant_id, soft delete |
+| [`.agents/controllers.md`](.agents/controllers.md) | เขียน controller, จัดโซน Admin/Guest, ลง route |
 | [`.agents/models.md`](.agents/models.md) | เขียน Model / Entity / validation |
 | [`.agents/services.md`](.agents/services.md) | เขียน business logic, transaction |
 | [`.agents/events.md`](.agents/events.md) | ให้ module คุยกัน |

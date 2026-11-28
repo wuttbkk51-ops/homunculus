@@ -30,7 +30,11 @@
 
 ### filter ที่ต้องมีใน route
 ```php
-$routes->group('admin/inventory', ['filter' => 'auth,tenant'], static function ($routes) {
+// URL ไม่มี "admin" — โซน protected มาจาก namespace Controllers\Admin
+$routes->group('inventory', [
+    'namespace' => 'Modules\Inventory\Controllers\Admin',
+    'filter'    => 'auth,tenant',
+], static function ($routes) {
     $routes->get('products', 'ProductController::index', ['filter' => 'permission:inventory.products.view']);
     $routes->post('products', 'ProductController::store', ['filter' => 'permission:inventory.products.create']);
 });
@@ -66,4 +70,5 @@ $routes->delete('products/(:num)', 'ProductController::destroy', ['filter' => 'p
 - [ ] permission key ใหม่ลงใน README ของ module
 - [ ] route สำคัญมี filter `permission:...` ครบ
 - [ ] ไม่ได้ใช้ Shield group แทน tenant role
+- [ ] route group ใช้ `namespace` = `...\Controllers\Admin` และ URL ไม่มี `admin`
 - [ ] ตรวจ deny ก่อน grant ใน resolver

@@ -15,7 +15,7 @@
 | Method / ตัวแปร | camelCase | `receiveStock()`, `$branchId` |
 | ค่าคงที่ | UPPER_SNAKE | `MAX_RETRY` |
 | ตาราง / คอลัมน์ | snake_case (พหูพจน์สำหรับตาราง) | `tenant_roles`, `created_at` |
-| URL route | kebab-case, นำด้วย module | `admin/inventory/products` |
+| URL route | kebab-case, **ไม่มี `admin`/`guest`**, module นำหน้าเมื่ออยู่ module | `users`, `inventory/products` |
 | Permission | `domain.entity.action` | `inventory.products.update`, `inventory.*` |
 | Event | `module.entity.action` (อดีต/สมบูรณ์) | `inventory.stock.received` |
 | View | snake_case ตามการกระทำ | `modules/Inventory/Views/products/index.php` |

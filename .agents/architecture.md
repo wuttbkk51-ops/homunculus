@@ -16,6 +16,8 @@ modules/Inventory/
 │   ├── Events.php        # listener ที่ module นี้ฟัง
 │   └── Services.php      # DI (ถ้ามี)
 ├── Controllers/
+│   ├── Admin/            # protected by default (auth + tenant)
+│   └── Guest/            # public
 ├── Models/               # persistence
 ├── Services/             # business logic + transaction
 ├── Events/               # payload DTO ที่ module นี้ปล่อย
@@ -42,9 +44,9 @@ modules/Inventory/
 
 ### ผังการเรียก 3 ชั้น
 ```
-Route (modules/X/Config/Routes.php)
+Route (modules/X/Config/Routes.php)   → URL ไม่มี "admin" เช่น /inventory/products
    ↓
-Controller  — รับ request, validate, เรียก service, ส่ง view/redirect
+Controller  — รับ request, validate, เรียก service, ส่ง view/redirect  (Controllers/Admin ถูกกันด้วย filter อัตโนมัติ)
    ↓
 Service     — business logic, transaction, ยิง event
    ↓
@@ -53,13 +55,13 @@ Model       — query + persist (TenantModel กรอง tenant ให้)
 
 ### ตัวอย่าง flow: รับสินค้าเข้าคลัง
 ```
-GET  /admin/inventory/products
-  → ProductController::index()
+GET  /inventory/products
+  → Controllers/Admin/ProductController::index()
   → ProductService::list($ctx, $filter)   // คืน array พร้อม paginate
   → ProductModel::forTenant($ctx)->paginate()
 
-POST /admin/inventory/products/{id}/receive
-  → StockController::receive()
+POST /inventory/products/{id}/receive
+  → Controllers/Admin/StockController::receive()
   → StockService::receive($productId, $qty, $ctx)   // ★ transaction
         update stock → insert stock_movements
   → Events::trigger('inventory.stock.received', new StockReceived(...))
@@ -111,4 +113,5 @@ public function store() { $this->productService->create($this->request->getPost(
 - [ ] module ใหม่ลงทะเบียนใน `$psr4` แล้ว
 - [ ] ไม่มี `use Modules\...` ข้าม module
 - [ ] Controller ไม่มี query / transaction
-- [ ] route อยู่ใต้ `/admin/<module>/...` และมี permission กำกับ
+- [ ] controller อยู่ใน `Controllers/Admin/` (หรือ `Guest/` ถ้า public) และ route มี `auth,tenant` + permission กำกับ
+- [ ] URL ไม่มี `admin` และไม่ชนกับ path ของ Guest
