@@ -22,11 +22,11 @@ $routes->group('', ['namespace' => 'App\Controllers\Admin', 'filter' => 'session
     $routes->get('admin', 'Dashboard::index');
     $routes->get('dashboard', 'Dashboard::index');
 
-    // หน้า tenant: ต้องมี tenant ใน session และเป็นสมาชิก
-    $routes->get('team', 'Team::index', ['filter' => ['tenant', 'group:owner']]);
-    $routes->post('team/invite', 'Team::store', ['filter' => ['tenant', 'group:owner']]);
+    // หน้า tenant: ต้องมี tenant ใน session, เป็นสมาชิก และมี permission ของ role
+    $routes->get('team', 'Team::index', ['filter' => ['tenant', 'permission:tenant.team.view']]);
+    $routes->post('team/invite', 'Team::store', ['filter' => ['tenant', 'permission:tenant.team.invite']]);
 
-    // หน้า platform: superadmin เท่านั้น (permission ตรวจซ้ำใน service)
-    $routes->get('platform/admins', 'PlatformAdmins::index', ['filter' => ['group:admin', 'permission:users.manage-admins']]);
-    $routes->post('platform/admins/invite', 'PlatformAdmins::store', ['filter' => ['group:admin', 'permission:users.manage-admins']]);
+    // หน้า platform: ตัดสินด้วย permission เท่านั้น (service ตรวจซ้ำ)
+    $routes->get('platform/admins', 'PlatformAdmins::index', ['filter' => 'permission:platform.admins.view']);
+    $routes->post('platform/admins/invite', 'PlatformAdmins::store', ['filter' => 'permission:platform.admins.manage']);
 });

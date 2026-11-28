@@ -20,20 +20,21 @@ class InviteService
     {
         $inviter = $this->requireUser($invitedBy);
 
-        if (! $inviter->can('users.manage-admins')) {
-            throw new RuntimeException('เฉพาะ superadmin เท่านั้นที่เชิญ admin ได้');
+        if (! service('permissions')->can($inviter, 'platform.admins.manage')) {
+            throw new RuntimeException('คุณไม่มีสิทธิ์เชิญ platform admin');
         }
 
         return $this->create($email, InviteModel::ROLE_ADMIN, null, $invitedBy);
     }
 
-    // owner ของ tenant นั้นเท่านั้น
+    // ตัดสินด้วย permission (role ไหนมีสิทธิ์ก็เชิญได้) + ต้องเป็นสมาชิก tenant นั้น
     public function inviteStaff(string $email, int $tenantId, int $invitedBy): array
     {
         $inviter = $this->requireUser($invitedBy);
 
-        if (! $inviter->inGroup('owner') || ! model(TenantUserModel::class)->isActiveMember($invitedBy, $tenantId)) {
-            throw new RuntimeException('เฉพาะ owner ของ tenant เท่านั้นที่เชิญ staff ได้');
+        if (! service('permissions')->can($inviter, 'tenant.team.invite')
+            || ! model(TenantUserModel::class)->isActiveMember($invitedBy, $tenantId)) {
+            throw new RuntimeException('คุณไม่มีสิทธิ์เชิญ staff ใน tenant นี้');
         }
 
         return $this->create($email, InviteModel::ROLE_STAFF, $tenantId, $invitedBy);

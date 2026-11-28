@@ -6,16 +6,20 @@ namespace Config;
 
 use CodeIgniter\Shield\Config\AuthGroups as ShieldAuthGroups;
 
-// group = บทบาท: admin (platform) / owner, staff (tenant)
+// group = role (ใช้ assign ให้ user); permission ของแต่ละ role เก็บในตาราง roles
 // การสังกัด tenant อยู่ที่ตาราง tenant_users ไม่ใช่ group
 class AuthGroups extends ShieldAuthGroups
 {
     public string $defaultGroup = 'owner';
 
     public array $groups = [
+        'superadmin' => [
+            'title'       => 'Platform Superadmin',
+            'description' => 'ผู้ดูแล platform สูงสุด: เชิญ admin ได้',
+        ],
         'admin' => [
             'title'       => 'Platform Admin',
-            'description' => 'ผู้ดูแลระบบ: superadmin (คนแรก) และ admin ที่ถูกเชิญ',
+            'description' => 'ผู้ดูแล platform ที่ถูกเชิญเข้ามา',
         ],
         'owner' => [
             'title'       => 'Owner',
@@ -23,22 +27,12 @@ class AuthGroups extends ShieldAuthGroups
         ],
         'staff' => [
             'title'       => 'Staff',
-            'description' => 'พนักงานใน tenant ที่ owner เชิญเข้ามา',
+            'description' => 'พนักงานใน tenant ที่ได้รับเชิญ',
         ],
     ];
 
-    public array $permissions = [
-        'admin.access'           => 'เข้าหน้าผู้ดูแล platform',
-        'users.manage-admins'    => 'เชิญ/จัดการ platform admin (superadmin เท่านั้น)',
-        'tenant.team.view'       => 'ดูรายชื่อทีมใน tenant',
-        'tenant.team.invite'     => 'เชิญ staff เข้า tenant',
-        'tenant.branches.manage' => 'จัดการสาขาใน tenant',
-    ];
+    // ไม่ใช้ matrix/permissions ใน config: แก้ที่ DB ผ่านตาราง roles
+    public array $permissions = [];
 
-    // tenant.* ครอบ permission ของ tenant ทั้งหมด
-    public array $matrix = [
-        'admin' => ['admin.access'],
-        'owner' => ['tenant.*'],
-        'staff' => ['tenant.team.view'],
-    ];
+    public array $matrix = [];
 }

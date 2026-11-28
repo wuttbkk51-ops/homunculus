@@ -15,12 +15,14 @@ class DemoAccounts extends Seeder
 
     public function run(): void
     {
+        // superadmin แยกจาก admin เพื่อให้เชิญ admin ได้คนเดียว
         $superadmin = $this->ensureUser('superadmin@demo.local', 'superadmin');
-        $this->ensureGroup($superadmin, 'admin');
 
-        if (! $superadmin->can('users.manage-admins')) {
-            $superadmin->addPermission('users.manage-admins');
+        if ($superadmin->inGroup('admin')) {
+            $superadmin->removeGroup('admin');
         }
+
+        $this->ensureGroup($superadmin, 'superadmin');
 
         $owner = $this->ensureUser('owner@demo.local', 'demo-owner');
         $this->ensureGroup($owner, 'owner');

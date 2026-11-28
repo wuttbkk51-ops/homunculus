@@ -29,6 +29,16 @@ if (! function_exists('vendor')) {
     }
 }
 
+if (! function_exists('can')) {
+    /**
+     * ใช้ใน view เพื่อซ่อนเมนู/ปุ่ม — server ต้องตรวจซ้ำที่ filter หรือ service เสมอ
+     */
+    function can(string $permission): bool
+    {
+        return service('permissions')->can(auth()->user(), $permission);
+    }
+}
+
 if (! function_exists('uuid7')) {
     /**
      * Generate an RFC 9562 compliant UUID version 7 (time-ordered).

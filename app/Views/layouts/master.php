@@ -50,7 +50,7 @@
                         </a>
                     </li>
 
-                    <?php if (auth()->user()->inGroup('owner')): ?>
+                    <?php if (can('tenant.team.view')): ?>
                         <li class="nav-item">
                             <a href="<?= site_url('team') ?>" class="nav-link">
                                 <i class="nav-icon bi bi-people"></i>
@@ -59,7 +59,7 @@
                         </li>
                     <?php endif ?>
 
-                    <?php if (auth()->user()->can('users.manage-admins')): ?>
+                    <?php if (can('platform.admins.view')): ?>
                         <li class="nav-item">
                             <a href="<?= site_url('platform/admins') ?>" class="nav-link">
                                 <i class="nav-icon bi bi-shield-lock"></i>

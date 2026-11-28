@@ -3,6 +3,7 @@
 namespace Config;
 
 use App\Filters\AppFilter;
+use App\Filters\PermissionFilter;
 use App\Filters\TenantFilter;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
@@ -38,6 +39,8 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'appfilter'     => AppFilter::class,
         'tenant'        => TenantFilter::class,
+        // แทน `permission:` ของ Shield: อ่านสิทธิ์จาก role ใน DB
+        'permission'    => PermissionFilter::class,
     ];
 
     /**

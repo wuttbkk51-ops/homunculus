@@ -14,7 +14,7 @@ class Dashboard extends BaseController
 {
     public function index(): string
     {
-        if (auth()->user()->inGroup('admin')) {
+        if (service('permissions')->can(auth()->user(), 'platform.admins.view')) {
             return view('dashboard/index', [
                 'isPlatformAdmin' => true,
                 'tenantCount'     => model(TenantModel::class)->countAllResults(),
