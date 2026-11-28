@@ -10,7 +10,7 @@ class UserPermissionModel extends TenantScopedModel
     protected $table         = 'user_permissions';
     protected $useTimestamps = true;
     protected $allowedFields = ['tenant_id', 'user_id', 'branch_id', 'role', 'extra_permissions'];
-    protected array $casts  = ['tenant_id' => 'integer', 'user_id' => 'integer', 'branch_id' => 'integer', 'extra_permissions' => 'json'];
+    protected array $casts  = ['tenant_id' => 'integer', 'user_id' => 'integer', 'branch_id' => '?integer', 'extra_permissions' => '?json'];
 
     protected $validationRules = [
         // ไม่ validate tenant_id: TenantScopedModel เติมให้ตอน insert

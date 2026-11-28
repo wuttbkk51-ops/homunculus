@@ -17,4 +17,9 @@ class BranchModel extends TenantScopedModel
         'code'      => 'required|max_length[50]',
         'name'      => 'required|max_length[150]',
     ];
+
+    public function findHeadquarters(int $tenantId): ?array
+    {
+        return $this->forTenant($tenantId)->where('is_hq', 1)->first();
+    }
 }

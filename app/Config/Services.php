@@ -2,7 +2,9 @@
 
 namespace Config;
 
+use App\Services\InviteService;
 use App\Services\TenantContext;
+use App\Services\TenantProvisioningService;
 use CodeIgniter\Config\BaseService;
 
 /**
@@ -28,14 +30,17 @@ class Services extends BaseService
             : new TenantContext();
     }
 
-    /*
-     * public static function example($getShared = true)
-     * {
-     *     if ($getShared) {
-     *         return static::getSharedInstance('example');
-     *     }
-     *
-     *     return new \CodeIgniter\Example();
-     * }
-     */
+    public static function tenantProvisioning(bool $getShared = true): TenantProvisioningService
+    {
+        return $getShared
+            ? static::getSharedInstance('tenantProvisioning')
+            : new TenantProvisioningService();
+    }
+
+    public static function invites(bool $getShared = true): InviteService
+    {
+        return $getShared
+            ? static::getSharedInstance('invites')
+            : new InviteService();
+    }
 }

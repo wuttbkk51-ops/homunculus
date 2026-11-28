@@ -27,4 +27,9 @@ class TenantModel extends Model
 
         return $tenant === null ? null : (int) $tenant['id'];
     }
+
+    public function slugExists(string $slug): bool
+    {
+        return $this->where('slug', $slug)->countAllResults() > 0;
+    }
 }

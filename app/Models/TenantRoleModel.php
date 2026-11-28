@@ -10,7 +10,7 @@ class TenantRoleModel extends TenantScopedModel
     protected $table         = 'tenant_roles';
     protected $useTimestamps = true;
     protected $allowedFields = ['tenant_id', 'name', 'permissions'];
-    protected array $casts  = ['tenant_id' => 'integer', 'permissions' => 'json'];
+    protected array $casts  = ['tenant_id' => 'integer', 'permissions' => '?json'];
 
     protected $validationRules = [
         'name' => 'required|max_length[50]',

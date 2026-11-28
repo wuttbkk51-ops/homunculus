@@ -9,7 +9,7 @@ class PersonModel extends TenantScopedModel
     protected $table         = 'people';
     protected $useTimestamps = true;
     protected $allowedFields = ['tenant_id', 'first_name', 'last_name', 'phone', 'email', 'avatar', 'address_id'];
-    protected array $casts  = ['tenant_id' => 'integer', 'address_id' => 'integer'];
+    protected array $casts  = ['tenant_id' => 'integer', 'address_id' => '?integer'];
 
     protected $validationRules = [
         // ไม่ validate tenant_id: TenantScopedModel เติมให้ตอน insert
