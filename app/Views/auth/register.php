@@ -61,7 +61,10 @@
 
       <div class="card">
         <div class="card-body register-card-body">
-          <p class="register-box-msg"><?= lang('Auth.register') ?></p>
+          <p class="register-box-msg">
+            <?= lang('Auth.register') ?><br>
+            <span class="small text-secondary">คุณจะเป็น owner ขององค์กรนี้</span>
+          </p>
 
           <?php if (session('error') !== null) : ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -93,6 +96,24 @@
 
           <form action="<?= url_to('register') ?>" method="post">
             <?= csrf_field() ?>
+
+            <!--begin::Owner Name-->
+            <label class="visually-hidden" for="registerOwnerName">ชื่อผู้ดูแล</label>
+            <div class="input-group mb-3">
+              <input
+                id="registerOwnerName"
+                type="text"
+                name="owner_name"
+                class="form-control"
+                placeholder="ชื่อ-นามสกุลผู้ดูแล"
+                value="<?= old('owner_name') ?>"
+                autocomplete="name"
+              />
+              <div class="input-group-text">
+                <span class="bi bi-person-badge"></span>
+              </div>
+            </div>
+            <!--end::Owner Name-->
 
             <!--begin::Company Name-->
             <label class="visually-hidden" for="registerCompanyName"><?= lang('Auth.companyName') ?></label>

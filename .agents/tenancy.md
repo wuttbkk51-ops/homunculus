@@ -12,6 +12,20 @@
 - **ห้ามอ่าน `tenant_id` จาก request body/query string** (ผู้ใช้ปลอมได้)
 - superadmin ของ platform ทำงานข้าม tenant ได้เฉพาะผ่านหน้าที่ระบุชัดเจน + log ไว้
 
+### ชั้นสิทธิ์ (platform vs tenant)
+กลุ่มของ Shield (`AuthGroups`) คือ **บทบาท** ส่วน `tenant_users` คือ **สังกัด tenant**
+
+| ชั้น | group | ใคร | กฎ |
+|---|---|---|---|
+| Platform | `admin` | superadmin (คนแรก) + admin ที่ถูกเชิญ | ห้ามมีแถวใน `tenant_users`; เชิญ admin ได้เฉพาะคนที่มี permission `users.manage-admins` |
+| Tenant | `owner` | เจ้าของ tenant (จาก register) | เชิญ staff ได้เฉพาะ owner ของ tenant นั้น |
+| Tenant | `staff` | พนักงานที่ถูกเชิญ | เข้าได้เฉพาะ tenant ที่มี membership |
+
+- `defaultGroup` = `owner` (สมัครปกติ = สร้าง tenant ใหม่ + สาขา HQ)
+- `admin`/`staff` มาจากระบบเชิญเท่านั้น (self-register ไม่ได้)
+- Shield group เป็นค่าระดับ user: user หนึ่งถือบทบาทเดียวข้าม tenant; ถ้าต้องมีบทบาทต่างกันต่อ tenant ค่อยใช้ `user_permissions.role`
+- ไม่มี tenant-admin
+
 ### การใช้งาน
 ```php
 $ctx = service('tenantContext');
