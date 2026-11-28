@@ -29,13 +29,13 @@ if (! function_exists('vendor')) {
     }
 }
 
-if (! function_exists('uuid')) {
+if (! function_exists('uuid7')) {
     /**
      * Generate an RFC 9562 compliant UUID version 7 (time-ordered).
      *
      * @param bool $binary If true, returns 16-byte raw binary string instead of 36-char string.
      */
-    function uuid(bool $binary = false): string
+    function uuid7(bool $binary = false): string
     {
         static $lastTime = 0;
         static $seq = 0;
