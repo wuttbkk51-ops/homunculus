@@ -83,3 +83,13 @@ if (! function_exists('uuid7')) {
         return $binary ? (string) hex2bin(str_replace('-', '', $uuid)) : $uuid;
     }
 }
+
+if (! function_exists('uuid')) {
+    /**
+     * Alias สั้นของ uuid7() ตามที่ AGENTS.md อ้างถึง
+     */
+    function uuid(bool $binary = false): string
+    {
+        return uuid7($binary);
+    }
+}
