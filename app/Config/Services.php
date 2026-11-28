@@ -2,6 +2,7 @@
 
 namespace Config;
 
+use App\Core\Tenant\TenantContext;
 use CodeIgniter\Config\BaseService;
 
 /**
@@ -19,6 +20,14 @@ use CodeIgniter\Config\BaseService;
  */
 class Services extends BaseService
 {
+    // shared: cache tenant id ที่ resolve แล้วตลอด request
+    public static function tenantContext(bool $getShared = true): TenantContext
+    {
+        return $getShared
+            ? static::getSharedInstance('tenantContext')
+            : new TenantContext();
+    }
+
     /*
      * public static function example($getShared = true)
      * {
