@@ -11,7 +11,7 @@ HMVC SaaS framework บน **CodeIgniter 4.7 + Shield 1.4 + AdminLTE 4 / Bootstr
 ```bash
 composer install                 # ติดตั้ง + copy AdminLTE assets + ดาวน์โหลด vendor assets
 php spark migrate --all          # migrate ทุก namespace (app + modules)
-php spark db:seed AuthInit       # superadmin: admin@homunculus.local
+php spark db:seed DemoAccounts   # superadmin/owner/staff ตัวอย่าง (@demo.local)
 php spark serve                  # http://localhost:8080
 composer test                    # PHPUnit (ไม่เก็บ coverage)
 composer run-script copy-assets  # copy asset ซ้ำหลังแก้ config
