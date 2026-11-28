@@ -123,4 +123,48 @@ final class TenantScopedModelTest extends CIUnitTestCase
 
         $this->assertSame('other', $this->model->forTenant(8)->find($otherId)['name']);
     }
+
+    public function testUpdateCannotMoveRowToAnotherTenant(): void
+    {
+        $id = $this->model->forTenant(7)->insert(['name' => 'mine']);
+
+        $this->model->forTenant(7)->update($id, ['name' => 'renamed', 'tenant_id' => 8]);
+
+        $row = $this->model->withoutTenantScope()->find($id);
+        $this->assertSame(7, (int) $row['tenant_id']);
+        $this->assertSame('renamed', $row['name']);
+    }
+
+    public function testForTenantDoesNotLeaveStateOnSharedInstance(): void
+    {
+        $this->model->forTenant(7)->insert(['name' => 'mine']);
+
+        // instance เดิมไม่มี tenant ค้าง: ถาม context (tenant 11) และต้องไม่เห็นแถวของ 7
+        session()->set('tenant_uuid', self::TENANT_UUID);
+        Services::resetSingle('tenantContext');
+
+        $this->assertCount(0, $this->model->findAll());
+    }
+
+    public function testWithoutTenantScopeSeesEveryTenant(): void
+    {
+        $this->model->forTenant(7)->insert(['name' => 'mine']);
+        $this->model->forTenant(8)->insert(['name' => 'other']);
+
+        $this->assertCount(2, $this->model->withoutTenantScope()->findAll());
+        $this->assertSame(2, $this->model->withoutTenantScope()->countAllResults());
+
+        // instance เดิมยังกรอง tenant ตัวเอง
+        $this->assertCount(1, $this->model->forTenant(7)->findAll());
+    }
+
+    public function testWithoutTenantScopeInsertNeedsTenantId(): void
+    {
+        $this->model->withoutTenantScope()->insert(['tenant_id' => 9, 'name' => 'platform']);
+
+        $this->assertSame('platform', $this->model->forTenant(9)->first()['name']);
+
+        $this->expectException(LogicException::class);
+        $this->model->withoutTenantScope()->insert(['name' => 'no-owner']);
+    }
 }
