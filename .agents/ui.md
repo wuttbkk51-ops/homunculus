@@ -62,6 +62,16 @@
   - Tabulator เมื่อเป็นตารางฝั่ง client (sort/filter/paging ในเบราว์เซอร์, ไม่กี่พันแถว)
   - ข้อมูลเยอะหรือ paginate ฝั่ง server → ตาราง HTML ธรรมดา + HTMX + partial (ไม่ต้อง Tabulator)
 
+### แบ่งงานให้ client (ลดภาระ server)
+- หลักคิด: **งานที่ไม่เกี่ยวกับความปลอดภัยหรือความถูกต้องของข้อมูล → ให้ client ทำ** server ไม่ต้องเสีย request
+- ย้ายไป client ได้: จัดรูปแบบตัวเลข/วันที่/เงิน, sort/filter/search ของตารางขนาดเล็ก (Tabulator), combobox ค้นหา (Tom Select), เปิด/ปิด/tab/collapse, validate รูปแบบเบื้องต้น (`required`, `pattern`, `min`, `maxlength`), พรีวิวยอดรวมในฟอร์ม
+- **ห้ามย้ายไป client**: auth/permission, tenant scope, validation สุดท้าย, ราคา/สต็อก/ยอดเงินที่บันทึกลง DB, การเปลี่ยนสถานะที่ต้องมี transaction
+- บทบาทของ client คือ **UX ไม่ใช่ด่าน** — ค่าที่ client ส่งมาต้องถูก validate ซ้ำที่ server เสมอ ( Model/Service เดียวกัน ไม่แยก logic สองชุด )
+- ตัวเลขที่โชว์เพื่อดูเล่น ๆ client คิดได้ แต่ตอน save ให้ server คิดใหม่ทั้งหมด
+- อย่ายิง request ต่อ keystroke — ใช้ debounce (`hx-trigger="input changed delay:300ms"`) หรือ Alpine `x-model.debounce`
+- ข้อมูลเกิน ~1000 แถว: กรอง/sort ที่ server (HTMX + partial) ไม่ใช่โหลดมาทั้งหมดให้ client กรอง
+- หลีกเลี่ยงงานหนักบน main thread: ไม่มี loop หลักพันใน Alpine reactive, คำนวณหนักให้ server
+
 ### ฟอร์ม
 - ใช้ `csrf_field()` ทุกฟอร์ม (global CSRF เปิดอยู่)
 - ใช้ form helper (`form_open`, `form_input`) และแสดง error จาก `session('errors')`
@@ -124,5 +134,7 @@ return view('Modules\\Inventory\\Views\\products\\index', ['products' => $produc
 - [ ] ไม่มี query ใน view
 - [ ] ส่วนที่ใช้ซ้ำเป็น partial ไม่ได้ก๊อปวาง
 - [ ] HTMX ตอบ partial (`hx-request`) และระบุ `hx-target`
+- [ ] งานที่ไม่เกี่ยวกับความปลอดภัยทำฝั่ง client ไม่ยิง request เกินจำเป็น (มี debounce)
+- [ ] ค่าที่รับจาก client ถูก validate ซ้ำที่ server
 - [ ] ไม่มี jQuery / CDN / plugin ที่ไม่ได้อยู่ใน `bin/download-assets.php`
 - [ ] ข้อความผู้ใช้อยู่ใน lang file

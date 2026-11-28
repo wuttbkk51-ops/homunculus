@@ -113,5 +113,5 @@ public function store() { $this->productService->create($this->request->getPost(
 - [ ] module ใหม่ลงทะเบียนใน `$psr4` แล้ว
 - [ ] ไม่มี `use Modules\...` ข้าม module
 - [ ] Controller ไม่มี query / transaction
-- [ ] controller อยู่ใน `Controllers/Admin/` (หรือ `Guest/` ถ้า public) และ route มี `auth,tenant` + permission กำกับ
+- [ ] controller อยู่ใน `Controllers/Admin/` (หรือ `Guest/` ถ้า public) และ filter มาจาก global (`$globals`) — route ใส่เฉพาะ permission ที่ต่างจริง
 - [ ] URL ไม่มี `admin` และไม่ชนกับ path ของ Guest

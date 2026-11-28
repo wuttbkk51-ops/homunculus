@@ -13,7 +13,7 @@
 ### 2 โซน (สำคัญ)
 | โฟลเดอร์ | namespace | สิทธิ์เข้าถึง | ใช้เมื่อ |
 |---|---|---|---|
-| `app/Controllers/Admin/` | `App\Controllers\Admin` | **protected by default** — `auth` + `tenant` (+ `permission:*` ราย action) | หน้าจอหลังบ้านทั้งหมด |
+| `app/Controllers/Admin/` | `App\Controllers\Admin` | **protected by default** — global `appfilter` กัน auth ให้แล้ว, เพิ่ม `permission:*` ที่ group เมื่อจำเป็น | หน้าจอหลังบ้านทั้งหมด |
 | `app/Controllers/Guest/` | `App\Controllers\Guest` | **public** — ไม่มี filter auth | หน้า public: about, landing, หน้าสาธารณะ |
 
 - module ก็ใช้โครงเดียวกัน: `modules/<X>/Controllers/Admin/` และ `modules/<X>/Controllers/Guest/`
@@ -36,14 +36,15 @@
 - controller ของ module ขึ้นต้น path ด้วยชื่อ module เสมอ (`/inventory/...`) เพื่อไม่ชนกันข้าม module
 - **ห้ามให้ path ซ้ำกันระหว่าง Admin กับ Guest** — ถ้าชน ให้เปลี่ยนชื่อ resource ฝั่ง Guest (เช่น `/pages/about`)
 
-### ลงทะเบียน route (filter ประกาศครั้งเดียวต่อกลุ่ม)
+### ลงทะเบียน route (filter อยู่ที่ global เป็นหลัก)
 - route ของ core อยู่ใน `app/Config/Routes.php`, ของ module อยู่ใน `modules/<X>/Config/Routes.php`
-- **filter ประกาศที่ `group` เท่านั้น** — ห้ามเขียน `['filter' => ...]` ซ้ำทุก route เพราะไฟล์จะรกและอ่านไม่ออกว่าอะไร protected
-- 1 resource = 1 group ย่อย ใส่ `permission:<domain>.<entity>` ครั้งเดียว; action ที่สิทธิ์ต่างจริง ๆ (`approve`, `cancel`) ค่อยเพิ่ม
+- **filter ประกาศที่ `app/Config/Filters.php` (`$globals`) เป็นหลัก** — `appfilter` ครอบทุก request อยู่แล้ว จึงไม่ต้องเขียน `auth` ซ้ำใน route
+- เขียน `filter` ใน group **เฉพาะเมื่อกลุ่มนั้นต่างจาก global จริง ๆ** เช่น สิทธิ์ระดับ resource (`permission:users`) หรือต้องยกเว้น csrf ของ webhook
+- ห้ามเขียน `['filter' => ...]` ราย action — ถ้าสิทธิ์ต่างจริง ให้แยก group ย่อย
 - เป้าหมายของไฟล์ route: อ่านแล้วเห็นโครง `โซน → resource → action` ในไม่กี่บรรทัด
 ```php
-// core: protected ทั้งโซน
-$routes->group('', ['namespace' => 'App\Controllers\Admin', 'filter' => 'auth,tenant'], static function ($routes) {
+// ปกติไม่ต้องมี filter เลย เพราะ global กันไว้แล้ว
+$routes->group('', ['namespace' => 'App\Controllers\Admin'], static function ($routes) {
     $routes->get('admin', 'Dashboard::index');      // ทางเข้าโซน admin
     $routes->get('dashboard', 'Dashboard::index');
 
@@ -54,18 +55,15 @@ $routes->group('', ['namespace' => 'App\Controllers\Admin', 'filter' => 'auth,te
     });
 });
 
-// module: Admin zone ของ module เอง (URL ไม่มี admin)
-$routes->group('inventory', [
-    'namespace' => 'Modules\Inventory\Controllers\Admin',
-    'filter'    => 'auth,tenant',
-], static function ($routes) {
+// module: namespace ของ module (URL ไม่มี admin), filter ปล่อยให้ global
+$routes->group('inventory', ['namespace' => 'Modules\Inventory\Controllers\Admin'], static function ($routes) {
     $routes->group('products', ['filter' => 'permission:inventory.products'], static function ($routes) {
         $routes->get('', 'ProductController::index');
         $routes->post('', 'ProductController::store');
     });
 });
 
-// guest: public
+// guest: public (AppFilter ข้าม Controllers\Guest อยู่แล้ว)
 $routes->group('', ['namespace' => 'App\Controllers\Guest'], static function ($routes) {
     $routes->get('about', 'About::index');
 });
@@ -133,17 +131,15 @@ public function store()
 $routes->get('admin/users', 'App\Controllers\Admin\UserController::index');
 ```
 
-**✓ URL สะอาด filter ประกาศที่กลุ่มเดียว**
+**✓ URL สะอาด filter อยู่ที่ global**
 ```php
-$routes->group('users', ['filter' => 'permission:users'], static function ($routes) {
-    $routes->get('', 'UserController::index');
-});
+$routes->get('users', 'UserController::index');   // appfilter กัน auth ให้แล้ว
 ```
 
 ## เช็คลิสต์ก่อน commit
 - [ ] controller ไม่มี query / transaction / event / business rule
 - [ ] ไฟล์อยู่ใน `Controllers/Admin/` หรือ `Controllers/Guest/` ตามโซนที่ถูกต้อง
 - [ ] URL ไม่มี `admin`/`guest` และไม่ชนกันระหว่างสองโซน
-- [ ] route อยู่ใน group ที่มี `auth,tenant` (Admin) และ resource group มี `permission:*`
-- [ ] ไม่มี `['filter' => ...]` ซ้ำในระดับ action ที่ group ประกาศไว้แล้ว
+- [ ] filter ที่ใช้ร่วมกันอยู่ใน `$globals` ไม่กระจายใน route
+- [ ] `filter` ใน route group มีเฉพาะที่ต่างจาก global จริง ๆ และไม่มี `['filter' => ...]` ราย action
 - [ ] `/dashboard` ยังเข้าถึงได้และเป็นหน้าแรกหลัง login

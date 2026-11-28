@@ -28,14 +28,21 @@
 - ซ่อนปุ่มใน view ได้ แต่ต้องมี filter/check ใน controller ด้วย
 - `tenant_roles` ของ tenant หนึ่งห้ามอ้างถึง tenant อื่น (FK + ตรวจตอนบันทึก)
 
-### filter ที่ต้องมีใน route
-- filter ประกาศที่ `group` เท่านั้น — ไม่ต้องเขียน `['filter' => ...]` ซ้ำทุก action (ไฟล์ route จะรก)
+### filter: global ก่อน, route group เมื่อจำเป็น
+- **`auth` ประกาศที่ global** — `appfilter` ใน `app/Config/Filters.php` (`$globals`) กันทุก request อยู่แล้ว อย่าเขียนซ้ำใน route
+- `permission:*` ใส่ใน group เมื่อ resource นั้นมีสิทธิ์แยกจริง ๆ — สิทธิ์ระดับเดียวกับ global ไม่ต้องเขียน
+- ใช้ `$filters->filters` (pattern-based) เมื่อต้องกันเฉพาะบาง path ที่ไม่ใช่ทั้งโซน
 ```php
-// URL ไม่มี "admin" — โซน protected มาจาก namespace Controllers\Admin
-$routes->group('inventory', [
-    'namespace' => 'Modules\Inventory\Controllers\Admin',
-    'filter'    => 'auth,tenant',
-], static function ($routes) {
+// app/Config/Filters.php — ที่เดียวที่ประกาศ auth
+public array $globals = [
+    'before' => [
+        'csrf',
+        'appfilter' => ['except' => ['/', 'login*', 'logout', 'register*', 'auth/a/*']],
+    ],
+];
+
+// app/Config/Routes.php — เขียน group ให้สั้น ไม่ต้องมี auth ซ้ำ
+$routes->group('inventory', ['namespace' => 'Modules\Inventory\Controllers\Admin'], static function ($routes) {
     $routes->group('products', ['filter' => 'permission:inventory.products'], static function ($routes) {
         $routes->get('', 'ProductController::index');
         $routes->post('', 'ProductController::store');
@@ -75,7 +82,7 @@ $routes->group('products', ['filter' => 'permission:inventory.products'], static
 
 ## เช็คลิสต์ก่อน commit
 - [ ] permission key ใหม่ลงใน README ของ module
-- [ ] resource group มี filter `permission:...` (ไม่กระจายราย action)
+- [ ] auth มาจาก global ; route group มีเฉพาะ `permission:...` ที่ต่างจริง (ไม่กระจายราย action)
 - [ ] ไม่ได้ใช้ Shield group แทน tenant role
 - [ ] route group ใช้ `namespace` = `...\Controllers\Admin` และ URL ไม่มี `admin`
 - [ ] ตรวจ deny ก่อน grant ใน resolver

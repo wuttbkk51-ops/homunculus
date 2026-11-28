@@ -77,7 +77,7 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 | Tenant RBAC | `app/Database/Migrations/*_CreateTenantRolesAndUserPermissions.php` |
 | UUID v7 helper | `uuid()` ใน `app/Common.php` |
 | Asset helper | `vendor('adminlte/css/adminlte.min.css')` ใน `app/Common.php` |
-| Login gate | `app/Filters/AppFilter.php` |
+| Login gate | `app/Filters/AppFilter.php` (ผูกที่ `$globals` ใน `app/Config/Filters.php`) |
 | Controller zones | `app/Controllers/Admin/*` (protected), `app/Controllers/Guest/*` (public) — URL ไม่มี `admin` |
 | UI theme | `app/Views/auth/login.php` (AdminLTE 4 reference) |
 | UI toolkit | HTMX + Alpine.js + Tom Select + Tabulator (pure JS, โหลดผ่าน `bin/download-assets.php`) |
@@ -106,6 +106,8 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 - [ ] โค้ดอ่านจากบนลงล่างรู้เรื่อง ไม่ต้องกระโดดอ่านไฟล์อื่นเกินจำเป็น
 - [ ] ไม่เกิน 3 ชั้น (`Controller → Service → Model`)
 - [ ] ทุกตารางที่มี `tenant_id` ถูกกรอง tenant ในทุก query
+- [ ] filter (auth/tenant/…) ประกาศที่ `app/Config/Filters.php` เป็นหลัก ; route group มีเฉพาะที่ต่างจริง
+- [ ] งานที่ไม่เกี่ยวกับความปลอดภัยทำฝั่ง client, ค่าที่รับมาก็ยัง validate ซ้ำที่ server
 - [ ] `vendor/` และ `public/assets/vendor/` ไม่ถูกแก้
 - [ ] `php spark migrate --all` ผ่าน (ถ้าแตะ schema) และ `composer test` ผ่าน (ถ้าแตะ logic)
 - [ ] ถ้าแตะ schema: Model/Entity อัปเดตครบ และ view ที่ใช้ซ้ำเป็น partial
