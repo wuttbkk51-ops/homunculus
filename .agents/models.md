@@ -33,6 +33,7 @@ class ProductModel extends TenantModel   // core: กรอง tenant_id อั�
 - `$useSoftDeletes` เฉพาะตารางที่ต้องกู้คืน; ถ้าเปิด ต้องกรอง `deleted_at` ให้ครบทุก query
 - ห้ามเรียก `Events::trigger()` จาก Model
 - method ที่ไม่ใช่ CRUD ต้องตั้งชื่อบอกเจตนา: `findActiveBySku()` ไมใช่ `get()`
+- **ห้ามเขียน query นอก Model** — service/controller/filter เรียกเมธอดบน Model เท่านั้น (เช่น `TenantModel::findIdByUuid()`) ไม่ใช่ `model(X::class)->select(...)->where(...)` กระจายข้างนอก
 - **Model ต้องตาม schema เสมอ**: เพิ่มคอลัมน์ → เพิ่มใน `$allowedFields`/`$casts`/validation, ลบคอลัมน์ → ลบออกจาก model + entity, เปลี่ยนชื่อ → แก้ทั้งคู่ ใน commit เดียวกับ migration
 - ถ้าไม่แก้ตาม schema จะกลายเป็นบักเงียบ (ค่าหายตอน insert/update โดยไม่มี error)
 
@@ -65,6 +66,16 @@ public function increaseStock(int $productId, int $qty): void
 {
     $this->set('stock', 'stock + ' . $qty, false)->where('id', $productId)->update();
 }
+```
+
+**✗ query อยู่นอก model**
+```php
+$tenant = model(TenantModel::class)->select('id')->where('uuid', $uuid)->first();
+```
+
+**✓ ย้ายเข้า model แล้วเรียกเมธอด**
+```php
+$tenantId = model(TenantModel::class)->findIdByUuid($uuid);
 ```
 
 **✗ ยัด input ดิบ**

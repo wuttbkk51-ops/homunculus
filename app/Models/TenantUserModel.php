@@ -17,4 +17,14 @@ class TenantUserModel extends TenantScopedModel
         'user_id'   => 'required|is_natural_no_zero',
         'person_id' => 'permit_empty|is_natural_no_zero',
     ];
+
+    // TenantFilter ใช้ตรวจว่า user เป็นสมาชิกที่ยัง active ของ tenant นี้
+    public function isActiveMember(int $userId, int $tenantId): bool
+    {
+        return $this->withoutTenantScope()
+            ->where('user_id', $userId)
+            ->where('tenant_id', $tenantId)
+            ->where('active', 1)
+            ->first() !== null;
+    }
 }
