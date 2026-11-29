@@ -6,9 +6,9 @@
 - ที่เดียวที่รู้ว่า "ตอนนี้คือ tenant ไหน": `app/Services/TenantContext.php` — ผูกเป็น `service('tenantContext')` ใน `app/Config/Services.php`
 - อ่านจาก **session `tenant_uuid` เท่านั้น** (server เขียนค่าตอนผู้ใช้เลือก tenant)
 - **ห้ามรับ tenant จาก header/query/body** — client ปลอมได้; API ต้องผูก tenant กับ token/api key ไม่ใช่ header
-- ไม่มี/รูปแบบผิด/ไม่มีใน DB → filter `tenant` คืน 404
+- ไม่มี/รูปแบบผิด/ไม่มีใน DB → `AppFilter` คืน 404
 - แปลง uuid → id ผ่าน `TenantModel::findIdByUuid()` เท่านั้น (ห้ามเขียน query นอก Model)
-- **uuid ที่ถูกต้องไม่ได้แปลว่า user เป็นสมาชิก**: filter `tenant` ต้องเรียก `TenantUserModel::isActiveMember()` ทุกครั้ง
+- **uuid ที่ถูกต้องไม่ได้แปลว่า user เป็นสมาชิก**: `AppFilter` ต้องเรียก `TenantUserModel::isActiveMember()` ทุกครั้ง
 - **ห้ามอ่าน `tenant_id` จาก request body/query string** (ผู้ใช้ปลอมได้)
 - superadmin ของ platform ทำงานข้าม tenant ได้เฉพาะผ่านหน้าที่ระบุชัดเจน + log ไว้
 
@@ -17,9 +17,9 @@
 
 | ชั้น | group | ใคร | กฎ |
 |---|---|---|---|
-| Platform | `superadmin` | คนแรกของระบบ | ห้ามมีแถวใน `tenant_users`; เชิญ admin ได้ (`platform.admins.manage`) |
+| Platform | `superadmin` | คนแรกของระบบ | ห้ามมีแถวใน `tenant_users`; เชิญ admin ได้ (`admins.manage.all`) |
 | Platform | `admin` | admin ที่ถูกเชิญ | ดูหน้า platform ได้ แต่เชิญ admin ไม่ได้ |
-| Tenant | `owner` | เจ้าของ tenant (จาก register) | มี `tenant.*` จึงเชิญ staff ได้ |
+| Tenant | `owner` | เจ้าของ tenant (จาก register) | มี `team.*` จึงเชิญ staff ได้ |
 | Tenant | `staff` | พนักงานที่ถูกเชิญ | เข้าได้เฉพาะ tenant ที่มี membership |
 
 - `defaultGroup` = `owner` (สมัครปกติ = สร้าง tenant ใหม่ + สาขา HQ)
@@ -41,12 +41,13 @@ $ctx->userId();       // int
 - branch: ข้อมูลที่แยกสาขาใช้ `branch_id`; `null` = ใช้ร่วมทั้ง tenant
 - **เข้าถึงข้อมูล tenant อื่น = 404** (ไม่ใช่ 403 — อย่าใบ้ว่าข้อมูลมีอยู่)
 
-### filter
+### gate (AppFilter)
 - `auth` (Shield) → ตรวจ login
 - `tenant` → resolve context, ตรวจ membership ด้วย `TenantUserModel::isActiveMember()`, ไม่ผ่านคืน **404** (ไม่ใช่ 403)
-- `can:<key>` → ตรวจสิทธิ์จาก role ใน DB (ดู `auth.md`)
-- การเชิญ staff ตัดสินด้วย `tenant.team.invite` + membership ไม่ใช่ group `owner`
-- ลำดับต้องเป็น `auth` → `tenant` → `permission`
+  - platform ที่มี `admins.*` ข้ามขั้นนี้ (ไม่มี membership ใน tenant ตามออกแบบ)
+- `module.*` → ตรวจสิทธิ์ระดับ controller จาก role ใน DB (ดู `auth.md`)
+- การเชิญ staff ตัดสินด้วย `team.invite.all` + membership ไม่ใช่ group `owner`
+- ลำดับต้องเป็น `auth` → `tenant` → `module permission`
 
 ### ทรัพยากรที่ต้องแยก tenant
 | ทรัพยากร | กฎ |
@@ -84,4 +85,4 @@ $model->forTenant($ctx->tenantId())->where('status', 'active')->findAll();
 - [ ] ทุก query ของตาราง tenant-scoped ถูกกรอง
 - [ ] เข้าถึงข้าม tenant คืน 404
 - [ ] cache key / upload path มี `tenant_id`
-- [ ] route ที่แตะข้อมูลลูกค้าอยู่ใต้ filter `auth` + `tenant`
+- [ ] route ที่แตะข้อมูลลูกค้าผ่าน `AppFilter` (auth + tenant + `module.*`) — ไม่เขียน filter ใน route

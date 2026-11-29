@@ -13,7 +13,7 @@
 ### 2 โซน (สำคัญ)
 | โฟลเดอร์ | namespace | สิทธิ์เข้าถึง | ใช้เมื่อ |
 |---|---|---|---|
-| `app/Controllers/Admin/` | `App\Controllers\Admin` | **protected by default** — global `appfilter` กัน auth ให้แล้ว, เพิ่ม `can:*` ที่ group เมื่อจำเป็น | หน้าจอหลังบ้านทั้งหมด |
+| `app/Controllers/Admin/` | `App\Controllers\Admin` | **protected by default** — global `appfilter` กัน auth/tenant/`module.*` ให้แล้ว | หน้าจอหลังบ้านทั้งหมด |
 | `app/Controllers/Guest/` | `App\Controllers\Guest` | **public** — ไม่มี filter auth | หน้า public: about, landing, หน้าสาธารณะ |
 
 - module ก็ใช้โครงเดียวกัน: `modules/<X>/Controllers/Admin/` และ `modules/<X>/Controllers/Guest/`
@@ -38,9 +38,8 @@
 
 ### ลงทะเบียน route (filter อยู่ที่ global เป็นหลัก)
 - route ของ core อยู่ใน `app/Config/Routes.php`, ของ module อยู่ใน `modules/<X>/Config/Routes.php`
-- **filter ประกาศที่ `app/Config/Filters.php` (`$globals`) เป็นหลัก** — `appfilter` ครอบทุก request อยู่แล้ว จึงไม่ต้องเขียน `auth` ซ้ำใน route
-- เขียน `filter` ใน group **เฉพาะเมื่อกลุ่มนั้นต่างจาก global จริง ๆ** เช่น สิทธิ์ระดับ resource (`can:<permission>`) หรือต้องยกเว้น csrf ของ webhook
-- ห้ามเขียน `['filter' => ...]` ราย action — ถ้าสิทธิ์ต่างจริง ให้แยก group ย่อย
+- **ห้ามเขียน filter ใน route** — `appfilter` ใน `$globals` เป็น gate เดียว: auth → tenant → `<module>.*`
+- ถ้าต้องยกเว้น CSRF (webhook) ให้ประกาศใน `app/Config/Filters.php` ไม่ใช่ใน route
 - เป้าหมายของไฟล์ route: อ่านแล้วเห็นโครง `โซน → resource → action` ในไม่กี่บรรทัด
 ```php
 // ปกติไม่ต้องมี filter เลย เพราะ global กันไว้แล้ว
@@ -48,19 +47,15 @@ $routes->group('', ['namespace' => 'App\Controllers\Admin'], static function ($r
     $routes->get('admin', 'Dashboard::index');      // ทางเข้าโซน admin
     $routes->get('dashboard', 'Dashboard::index');
 
-    $routes->group('users', ['filter' => 'can:users.team.view'], static function ($routes) {
-        $routes->get('', 'UserController::index');
-        $routes->get('(:num)', 'UserController::show/$1');
-        $routes->post('', 'UserController::store');
-    });
+    $routes->get('users', 'UserController::index');
+    $routes->get('users/(:num)', 'UserController::show/$1');
+    $routes->post('users', 'UserController::store');
 });
 
-// module: namespace ของ module (URL ไม่มี admin), filter ปล่อยให้ global
+// module: namespace ของ module (URL ไม่มี admin), filter ปล่อยให้ AppFilter
 $routes->group('inventory', ['namespace' => 'Modules\Inventory\Controllers\Admin'], static function ($routes) {
-    $routes->group('products', ['filter' => 'can:inventory.products.view'], static function ($routes) {
-        $routes->get('', 'ProductController::index');
-        $routes->post('', 'ProductController::store');
-    });
+    $routes->get('products', 'ProductController::index');
+    $routes->post('products', 'ProductController::store');
 });
 
 // guest: public (AppFilter ข้าม Controllers\Guest อยู่แล้ว)

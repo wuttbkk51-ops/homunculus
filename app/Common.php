@@ -31,7 +31,7 @@ if (! function_exists('vendor')) {
 
 if (! function_exists('can')) {
     /**
-     * ใช้ใน view เพื่อซ่อนเมนู/ปุ่ม — server ต้องตรวจซ้ำที่ filter หรือ service เสมอ
+     * ใช้ใน view เพื่อซ่อนเมนู/ปุ่ม — server ตรวจซ้ำที่ AppFilter หรือ service เสมอ
      */
     function can(string $permission): bool
     {

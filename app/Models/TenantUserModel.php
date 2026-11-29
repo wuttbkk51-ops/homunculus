@@ -19,7 +19,7 @@ class TenantUserModel extends TenantScopedModel
         'person_id' => 'permit_empty|is_natural_no_zero',
     ];
 
-    // TenantFilter ใช้ตรวจว่า user เป็นสมาชิกที่ยัง active ของ tenant นี้
+    // AppFilter ใช้ตรวจว่า user เป็นสมาชิกที่ยัง active ของ tenant นี้
     public function isActiveMember(int $userId, int $tenantId): bool
     {
         $membership = $this->findMembership($tenantId, $userId);

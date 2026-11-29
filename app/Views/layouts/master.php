@@ -50,7 +50,7 @@
                         </a>
                     </li>
 
-                    <?php if (can('tenant.team.view')): ?>
+                    <?php if (can('team.view.all')): ?>
                         <li class="nav-item">
                             <a href="<?= site_url('team') ?>" class="nav-link">
                                 <i class="nav-icon bi bi-people"></i>
@@ -59,7 +59,7 @@
                         </li>
                     <?php endif ?>
 
-                    <?php if (can('platform.admins.view')): ?>
+                    <?php if (can('admins.view.all')): ?>
                         <li class="nav-item">
                             <a href="<?= site_url('platform/admins') ?>" class="nav-link">
                                 <i class="nav-icon bi bi-shield-lock"></i>

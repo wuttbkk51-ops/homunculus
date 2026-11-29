@@ -27,9 +27,10 @@ database.default.database = database.db
 php spark migrate --all
 ```
 
-### 4. (Optional) Run seeder
+### 4. Seed roles and demo accounts
 ```bash
-php spark db:seed Starter
+php spark db:seed Roles           # role → permission เริ่มต้น (แก้ต่อได้ใน DB)
+php spark db:seed DemoAccounts    # เฉพาะ dev: บัญชีตัวอย่างมีรหัสผ่านคงที่
 ```
 
 ### 5. Start dev server
@@ -45,3 +46,14 @@ composer test                       # Run tests
 composer run-script copy-assets     # Re-copy AdminLTE assets
 php spark routes                    # List routes
 ```
+
+## Permission
+
+key รูปแบบ `module.action.scope` โดย **module = ชื่อ controller**
+
+- ตัวอย่าง: `users.create.all` — module `users`, action `create`, scope `all`
+- `AppFilter` เช็คระดับ module ด้วย `users.*` → grant `users.create.all` ผ่าน
+- role เก็บในตาราง `roles` (แก้ใน DB ไม่ต้อง deploy); `AppFilter` เป็น gate เดียว ไม่มี filter ใน route
+- `app/Config/Rbac.php` เก็บไกต์ key (`$permissions`) และ template role (`$matrix`) — แยกจาก Shield `AuthGroups`
+  `RoleService::ensureDefaults()` เขียน template ลง `roles` เฉพาะ role ที่ยังไม่มี; DB เป็นแหล่งความจริง
+- controller ใหม่: อัปเดต `Rbac.php` และสร้าง Language `en`/`th` ไว้รอ

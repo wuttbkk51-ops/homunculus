@@ -15,7 +15,7 @@ class TenantContext
 
     private ?int $tenantId = null;
 
-    // ค่าที่คืนใช้ได้เฉพาะใน route ที่ผ่าน filter `tenant` แล้ว (filter ตรวจ membership)
+    // ค่าที่คืนใช้ได้เฉพาะใน route ที่ผ่าน AppFilter แล้ว (ตรวจ membership ให้แล้ว)
     public function tenantId(): int
     {
         return $this->tenantId ??= $this->resolveTenantId();

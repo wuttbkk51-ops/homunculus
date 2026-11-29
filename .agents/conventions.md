@@ -16,7 +16,7 @@
 | ค่าคงที่ | UPPER_SNAKE | `MAX_RETRY` |
 | ตาราง / คอลัมน์ | snake_case (พหูพจน์สำหรับตาราง) | `tenant_roles`, `created_at` |
 | URL route | kebab-case, **ไม่มี `admin`/`guest`**, module นำหน้าเมื่ออยู่ module | `users`, `inventory/products` |
-| Permission | `domain.entity.action` | `inventory.products.update`, `inventory.*` |
+| Permission | `module.action.scope` (module = ชื่อ controller) | `users.create.all`, `users.*` |
 | Event | `module.entity.action` (อดีต/สมบูรณ์) | `inventory.stock.received` |
 | View | snake_case ตามการกระทำ | `modules/Inventory/Views/products/index.php` |
 | ไฟล์ migration | `YYYY-MM-DD-HHMMSS_Create<Table>.php` | `2026-11-24-010001_CreateTenantsAndBranches.php` |

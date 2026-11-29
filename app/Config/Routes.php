@@ -17,16 +17,12 @@ $routes->group('', ['namespace' => 'App\Controllers\Guest'], static function ($r
 // route ของ Shield: ยกเว้น register เพราะเราต้องสร้าง tenant ให้ owner ใหม่
 service('auth')->routes($routes, ['except' => ['register']]);
 
-// Admin routes (Protected)
-$routes->group('', ['namespace' => 'App\Controllers\Admin', 'filter' => 'session'], static function ($routes) {
+// Admin routes: appfilter ใน $globals เป็น gate เดียว (auth + tenant + permission ตาม URI)
+$routes->group('', ['namespace' => 'App\Controllers\Admin'], static function ($routes) {
     $routes->get('admin', 'Dashboard::index');
     $routes->get('dashboard', 'Dashboard::index');
-
-    // หน้า tenant: ต้องมี tenant ใน session, เป็นสมาชิก และมี permission ของ role
-    $routes->get('team', 'Team::index', ['filter' => ['tenant', 'can:tenant.team.view']]);
-    $routes->post('team/invite', 'Team::store', ['filter' => ['tenant', 'can:tenant.team.invite']]);
-
-    // หน้า platform: ตัดสินด้วย permission เท่านั้น (service ตรวจซ้ำ)
-    $routes->get('platform/admins', 'PlatformAdmins::index', ['filter' => 'can:platform.admins.view']);
-    $routes->post('platform/admins/invite', 'PlatformAdmins::store', ['filter' => 'can:platform.admins.manage']);
+    $routes->get('team', 'Team::index');
+    $routes->post('team/invite', 'Team::store');
+    $routes->get('platform/admins', 'PlatformAdmins::index');
+    $routes->post('platform/admins/invite', 'PlatformAdmins::store');
 });

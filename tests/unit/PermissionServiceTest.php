@@ -12,23 +12,24 @@ final class PermissionServiceTest extends CIUnitTestCase
 {
     public function testExactPermission(): void
     {
-        $this->assertTrue(PermissionService::matches('tenant.team.view', ['tenant.team.view']));
-        $this->assertFalse(PermissionService::matches('tenant.team.invite', ['tenant.team.view']));
+        $this->assertTrue(PermissionService::matches('team.invite.all', ['team.invite.all']));
+        $this->assertFalse(PermissionService::matches('team.invite.all', ['team.view.all']));
     }
 
-    public function testModuleWildcardCoversDeeperPermissions(): void
+    public function testModuleWildcardCoversActionAndScope(): void
     {
-        $this->assertTrue(PermissionService::matches('tenant.team.invite', ['tenant.*']));
-        $this->assertFalse(PermissionService::matches('platform.admins.manage', ['tenant.*']));
+        // AppFilter เช็ค module.* — grant แบบ action.scope ต้องผ่าน
+        $this->assertTrue(PermissionService::matches('users.create.all', ['users.*']));
+        $this->assertFalse(PermissionService::matches('admins.manage.all', ['users.*']));
     }
 
     public function testBareWildcardGrantsEverything(): void
     {
-        $this->assertTrue(PermissionService::matches('platform.admins.manage', ['*']));
+        $this->assertTrue(PermissionService::matches('admins.manage.all', ['*']));
     }
 
     public function testMatchingIsCaseInsensitive(): void
     {
-        $this->assertTrue(PermissionService::matches('Tenant.Team.View', ['tenant.team.view']));
+        $this->assertTrue(PermissionService::matches('Team.View.All', ['team.view.all']));
     }
 }

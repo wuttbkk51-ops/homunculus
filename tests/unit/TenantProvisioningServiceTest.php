@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\BranchModel;
 use App\Models\PersonModel;
+use App\Models\RoleModel;
 use App\Models\TenantModel;
 use App\Models\TenantUserModel;
 use App\Services\TenantProvisioningService;
@@ -12,6 +13,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use Config\Database;
 use Tests\Support\Models\FakeBranchModel;
 use Tests\Support\Models\FakePersonModel;
+use Tests\Support\Models\FakeRoleModel;
 use Tests\Support\Models\FakeTenantModel;
 use Tests\Support\Models\FakeTenantUserModel;
 
@@ -31,12 +33,15 @@ final class TenantProvisioningServiceTest extends CIUnitTestCase
         $db->query('DROP TABLE IF EXISTS db_branches');
         $db->query('DROP TABLE IF EXISTS db_people');
         $db->query('DROP TABLE IF EXISTS db_tenant_users');
+        $db->query('DROP TABLE IF EXISTS db_roles');
 
         $db->query('CREATE TABLE db_tenants (id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL, code TEXT NOT NULL, slug TEXT NOT NULL, name TEXT NOT NULL, status TEXT DEFAULT "active")');
         $db->query('CREATE TABLE db_branches (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER NOT NULL, code TEXT NOT NULL, name TEXT NOT NULL, is_hq INTEGER DEFAULT 0)');
         $db->query('CREATE TABLE db_people (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER NOT NULL, first_name TEXT NOT NULL, last_name TEXT NOT NULL, phone TEXT, email TEXT, avatar TEXT, address_id INTEGER)');
         $db->query('CREATE TABLE db_tenant_users (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER NOT NULL, user_id INTEGER NOT NULL, person_id INTEGER, active INTEGER DEFAULT 1)');
+        $db->query('CREATE TABLE db_roles (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, permissions TEXT, created_at TEXT, updated_at TEXT)');
 
+        Factories::injectMock('models', RoleModel::class, new FakeRoleModel());
         Factories::injectMock('models', TenantModel::class, new FakeTenantModel());
         Factories::injectMock('models', BranchModel::class, new FakeBranchModel());
         Factories::injectMock('models', PersonModel::class, new FakePersonModel());
@@ -52,6 +57,7 @@ final class TenantProvisioningServiceTest extends CIUnitTestCase
         $db->query('DROP TABLE IF EXISTS db_people');
         $db->query('DROP TABLE IF EXISTS db_branches');
         $db->query('DROP TABLE IF EXISTS db_tenants');
+        $db->query('DROP TABLE IF EXISTS db_roles');
 
         Factories::reset('models');
 

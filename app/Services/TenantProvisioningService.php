@@ -29,6 +29,9 @@ class TenantProvisioningService
             return (int) $membership['tenant_id'];
         }
 
+        // tenant ใหม่ที่ยังไม่มี role: เขียน template จาก Config\Rbac ลง DB
+        service('roles')->ensureDefaults();
+
         $db = db_connect();
         $db->transBegin();
 

@@ -4,6 +4,7 @@ namespace Config;
 
 use App\Services\InviteService;
 use App\Services\PermissionService;
+use App\Services\RoleService;
 use App\Services\TenantContext;
 use App\Services\TenantProvisioningService;
 use App\Services\TenantSessionService;
@@ -58,5 +59,12 @@ class Services extends BaseService
         return $getShared
             ? static::getSharedInstance('permissions')
             : new PermissionService();
+    }
+
+    public static function roles(bool $getShared = true): RoleService
+    {
+        return $getShared
+            ? static::getSharedInstance('roles')
+            : new RoleService();
     }
 }

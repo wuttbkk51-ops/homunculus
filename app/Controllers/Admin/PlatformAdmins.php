@@ -8,7 +8,7 @@ use App\Controllers\BaseController;
 use App\Models\InviteModel;
 use Throwable;
 
-// ผู้ที่มี permission platform.admins.view/manage (route filter + service ตรวจซ้ำ)
+// ต้องมี admins.* (AppFilter gate + service ตรวจซ้ำตอนเชิญ)
 class PlatformAdmins extends BaseController
 {
     public function index(): string

@@ -22,7 +22,7 @@ class CreateRoles extends Migration
                 'type'       => 'VARCHAR',
                 'constraint' => 50,
             ],
-            // ตัวอย่าง: ["tenant.*", "platform.admins.view"]
+            // ตัวอย่าง: ["team.*", "admins.manage.all"] (module = ชื่อ controller)
             'permissions' => [
                 'type' => 'JSON',
                 'null' => true,

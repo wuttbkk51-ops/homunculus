@@ -25,8 +25,8 @@ final class AuthGroupsTest extends CIUnitTestCase
         $this->assertSame('owner', $this->config->defaultGroup);
     }
 
-    // permission ของ role อยู่ในตาราง roles ไม่ใช่ config
-    public function testPermissionMatrixIsEmpty(): void
+    // ไกต์/template ของแอปอยู่ใน Config\Rbac — Shield ต้องไม่ได้สิทธิ์จาก AuthGroups
+    public function testPermissionConfigIsEmpty(): void
     {
         $this->assertSame([], $this->config->matrix);
         $this->assertSame([], $this->config->permissions);

@@ -3,8 +3,6 @@
 namespace Config;
 
 use App\Filters\AppFilter;
-use App\Filters\PermissionFilter;
-use App\Filters\TenantFilter;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
 use CodeIgniter\Filters\CSRF;
@@ -37,10 +35,8 @@ class Filters extends BaseFilters
         'forcehttps'    => ForceHTTPS::class,
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
+        // gate เดียว: auth → tenant → permission ระดับ module (ดู AppFilter)
         'appfilter'     => AppFilter::class,
-        'tenant'        => TenantFilter::class,
-        // `permission:` ของ Shield อ่าน config matrix (Registrar ทับ alias นี้ไม่ได้) จึงใช้ `can:` ของเรา
-        'can'           => PermissionFilter::class,
     ];
 
     /**

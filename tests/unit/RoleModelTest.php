@@ -38,13 +38,13 @@ final class RoleModelTest extends CIUnitTestCase
 
     public function testPermissionsForMergesRoles(): void
     {
-        $this->model->insert(['name' => 'owner', 'permissions' => ['tenant.*']]);
-        $this->model->insert(['name' => 'admin', 'permissions' => ['platform.admins.view', 'tenant.*']]);
+        $this->model->insert(['name' => 'owner', 'permissions' => ['team.*']]);
+        $this->model->insert(['name' => 'admin', 'permissions' => ['admins.view.all', 'team.*']]);
 
         $permissions = $this->model->permissionsFor(['owner', 'admin']);
         sort($permissions);
 
-        $this->assertSame(['platform.admins.view', 'tenant.*'], $permissions);
+        $this->assertSame(['admins.view.all', 'team.*'], $permissions);
     }
 
     public function testUnknownRoleHasNoPermissions(): void

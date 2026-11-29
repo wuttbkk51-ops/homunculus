@@ -16,12 +16,12 @@ class InviteService
     public const LIFETIME_DAYS = 7;
     public const MAX_USES      = 100;
 
-    // superadmin เท่านั้น (permission ตรงตัว ไม่ได้อยู่ใน group admin)
+    // platform: ต้องมี admins.manage.all (superadmin ได้ผ่าน '*')
     public function invitePlatformAdmin(string $email, int $invitedBy, int $maxUses = 1): array
     {
         $inviter = $this->requireUser($invitedBy);
 
-        if (! service('permissions')->can($inviter, 'platform.admins.manage')) {
+        if (! service('permissions')->can($inviter, 'admins.manage.all')) {
             throw new RuntimeException('คุณไม่มีสิทธิ์เชิญ platform admin');
         }
 
@@ -33,7 +33,7 @@ class InviteService
     {
         $inviter = $this->requireUser($invitedBy);
 
-        if (! service('permissions')->can($inviter, 'tenant.team.invite')
+        if (! service('permissions')->can($inviter, 'team.invite.all')
             || ! model(TenantUserModel::class)->isActiveMember($invitedBy, $tenantId)) {
             throw new RuntimeException('คุณไม่มีสิทธิ์เชิญ staff ใน tenant นี้');
         }

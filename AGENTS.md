@@ -75,13 +75,33 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 | Auth / login / group | `app/Config/Auth.php`, `app/Config/AuthGroups.php` (Shield) |
 | Tenant / Branch / People | `app/Database/Migrations/*_CreateTenantsAndBranches.php`, `*_CreatePeopleAndTenantUsers.php` |
 | Address (canonical) | `app/Database/Migrations/*_CreateAddresses.php` |
-| Role / Permission (DB) | `app/Database/Migrations/*_CreateRoles.php`, `app/Models/RoleModel.php`, `app/Services/PermissionService.php`, filter `can:` |
+| Role / Permission (DB) | `app/Database/Migrations/*_CreateRoles.php`, `app/Models/RoleModel.php`, `app/Services/PermissionService.php`, `app/Filters/AppFilter.php` (module gate) |
 | UUID v7 helper | `uuid()` ใน `app/Common.php` |
 | Asset helper | `vendor('adminlte/css/adminlte.min.css')` ใน `app/Common.php` |
 | Login gate | `app/Filters/AppFilter.php` (ผูกที่ `$globals` ใน `app/Config/Filters.php`) |
 | Controller zones | `app/Controllers/Admin/*` (protected), `app/Controllers/Guest/*` (public) — URL ไม่มี `admin` |
 | UI theme | `app/Views/auth/login.php` (AdminLTE 4 reference) |
 | UI toolkit | HTMX + Alpine.js + Tom Select + Tabulator (pure JS, โหลดผ่าน `bin/download-assets.php`) |
+
+### Permission key
+
+รูปแบบ `module.action.scope` โดย **module = ชื่อ controller** (เช่น `users`, `team`, `admins`)
+
+- ตัวอย่าง: `users.create.all` — module `users`, action `create`, scope `all`
+- `AppFilter` เช็คระดับ module ด้วย `users.*`: grant `users.create.all` ผ่านเพราะ wildcard ท้ายครอบทุก action/scope
+- action/scope เฉพาะเจาะจงเช็คเพิ่มใน service; view ใช้ `can()` ซ่อนปุ่มเท่านั้น (ไม่ใช่ security boundary)
+- ไม่เขียน filter ใน route — `AppFilter` เป็น gate เดียวของทุก request (auth → tenant → module permission)
+- permission เก็บในตาราง `roles` (แก้ใน DB) — DB เป็นแหล่งความจริง
+- `app/Config/Rbac.php` เก็บ `$permissions` (ไกต์ key) และ `$matrix` (template role สำหรับ tenant ใหม่)
+  แยกจาก Shield `AuthGroups` เพื่อไม่ให้สับสน; แอปใช้ `service('permissions')` (อ่าน DB) เท่านั้น
+- `RoleService::ensureDefaults()` เขียน template ลง `roles` เฉพาะ role ที่ยังไม่มี
+
+### Controller ใหม่
+
+- เพิ่ม key ที่ controller ใช้ลง `app/Config/Rbac.php` → `$permissions` (สารานุกรม key เท่านั้น)
+- อัปเดต `$matrix` ในไฟล์เดียวกันด้วย key ใหม่ใน role ที่ควรได้ — ใช้กับ role ที่สร้างหลังจากนี้
+- สร้างไฟล์ Language `app/Language/en/<Controller>.php` และ `app/Language/th/<Controller>.php` ไว้รอเสมอ
+  แม้ตอนนี้ยังไม่มีข้อความ — กันลืมตอนเพิ่ม i18n ทีหลัง
 
 ---
 
@@ -107,7 +127,7 @@ modules/A  ◄─►  modules/B (events)   ✅ ช่องทางเดีย
 - [ ] โค้ดอ่านจากบนลงล่างรู้เรื่อง ไม่ต้องกระโดดอ่านไฟล์อื่นเกินจำเป็น
 - [ ] ไม่เกิน 3 ชั้น (`Controller → Service → Model`)
 - [ ] ทุกตารางที่มี `tenant_id` ถูกกรอง tenant ในทุก query
-- [ ] filter (auth/tenant/…) ประกาศที่ `app/Config/Filters.php` เป็นหลัก ; route group มีเฉพาะที่ต่างจริง
+- [ ] `AppFilter` เป็น gate เดียว (auth → tenant → `module.*`) ; ไม่เขียน filter ใน route
 - [ ] งานที่ไม่เกี่ยวกับความปลอดภัยทำฝั่ง client, ค่าที่รับมาก็ยัง validate ซ้ำที่ server
 - [ ] `vendor/` และ `public/assets/vendor/` ไม่ถูกแก้
 - [ ] `php spark migrate --all` ผ่าน (ถ้าแตะ schema) และ `composer test` ผ่าน (ถ้าแตะ logic)

@@ -31,7 +31,7 @@ class AuthGroups extends ShieldAuthGroups
         ],
     ];
 
-    // ไม่ใช้ matrix/permissions ใน config: แก้ที่ DB ผ่านตาราง roles
+    // ไกต์ key และ template อยู่ใน Config\Rbac — ที่นี่ทิ้งว่างเพื่อไม่ให้ Shield ไปให้สิทธิ์จาก config
     public array $permissions = [];
 
     public array $matrix = [];
