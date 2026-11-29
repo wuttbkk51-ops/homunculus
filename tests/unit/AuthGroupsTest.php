@@ -25,10 +25,9 @@ final class AuthGroupsTest extends CIUnitTestCase
         $this->assertSame('owner', $this->config->defaultGroup);
     }
 
-    // permission ของ role อยู่ในตาราง roles ไม่ใช่ config
-    public function testPermissionMatrixIsEmpty(): void
+    public function testPermissionCatalogIsNotEmpty(): void
     {
-        $this->assertSame([], $this->config->matrix);
-        $this->assertSame([], $this->config->permissions);
+        $this->assertNotEmpty($this->config->permissions);
+        $this->assertNotEmpty($this->config->matrix);
     }
 }

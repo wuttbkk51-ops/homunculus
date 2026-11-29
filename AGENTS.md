@@ -51,6 +51,9 @@ Local dev ใช้ **SQLite3** (`writable/database.db`) ผ่าน `.env` —
 7. **test ก่อนส่งงาน** — `composer test` ต้องผ่านถ้าแตะ logic; ถ้าแตะ schema ต้อง `php spark migrate --all` ผ่าน
    แก้ schema แล้วต้องแก้ Model/Entity ตามใน commit เดียวกัน (`$allowedFields`, `$casts`, validation)
 
+8. **ห้ามเขียน alias** — อย่าสร้างฟังก์ชัน/เมธอด/ตัวแปรซ้ำเพื่อ “ชื่อสั้น/ชื่อรอง”; ให้มีชื่อเดียวที่ชัดเจน
+   เขียนโค้ดให้ clean และ refactor ทุกครั้งที่แตะ ไม่ทิ้งของซ้ำหรือทางลัดที่อ่านยาก
+
 ---
 
 ## 3. ทิศทางการพึ่งพา (สำคัญที่สุดของสถาปัตยกรรม)
