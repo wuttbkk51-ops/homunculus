@@ -131,6 +131,7 @@ _modules/*
 /public/assets/vendor/*
 /tests/_support/Models/
 /tests/unit/
+/tests/database/ExampleDatabaseTest.php
 
 
 
