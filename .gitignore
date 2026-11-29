@@ -129,6 +129,8 @@ _modules/*
 /writable/*.db
 .php-cs-fixer.cache
 /public/assets/vendor/*
+/tests/_support/Models/
+/tests/unit/
 
 
 
