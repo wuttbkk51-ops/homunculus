@@ -7,7 +7,9 @@ namespace App\Services;
 use App\Models\BranchModel;
 use App\Models\PersonModel;
 use App\Models\TenantModel;
+use App\Models\TenantRoleModel;
 use App\Models\TenantUserModel;
+use App\Models\UserPermissionModel;
 use RuntimeException;
 use Throwable;
 
@@ -52,6 +54,27 @@ class TenantProvisioningService
             ]);
 
             $this->addMember($tenantId, $userId, $ownerName);
+
+            // seed role เริ่มต้น + user_permissions ของ owner (ข้ามถ้าตารางยังไม่มี เช่น test)
+            if ($db->tableExists('tenant_roles')) {
+                model(TenantRoleModel::class)->withoutTenantScope()->seedDefaults($tenantId);
+            }
+
+            if ($db->tableExists('user_permissions')) {
+                $existingPermission = model(UserPermissionModel::class)->withoutTenantScope()
+                    ->where('tenant_id', $tenantId)
+                    ->where('user_id', $userId)
+                    ->first();
+
+                if ($existingPermission === null) {
+                    model(UserPermissionModel::class)->withoutTenantScope()->insert([
+                        'tenant_id'         => $tenantId,
+                        'user_id'           => $userId,
+                        'role'              => 'owner',
+                        'extra_permissions' => null,
+                    ]);
+                }
+            }
 
             $db->transCommit();
         } catch (Throwable $error) {

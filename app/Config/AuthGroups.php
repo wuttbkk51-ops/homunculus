@@ -6,8 +6,10 @@ namespace Config;
 
 use CodeIgniter\Shield\Config\AuthGroups as ShieldAuthGroups;
 
-// group = role (ใช้ assign ให้ user); permission ของแต่ละ role เก็บในตาราง roles
+// group = role (ใช้ assign ให้ user); permission ของแต่ละ role เก็บในตาราง tenant_roles
 // การสังกัด tenant อยู่ที่ตาราง tenant_users ไม่ใช่ group
+// $permissions = catalog ของ permission key ที่อนุญาต (validate key ตามนี้)
+// $matrix = template เริ่มต้นสำหรับ seed role (อ่านเฉพาะตอน seed ไม่อ่าน runtime)
 class AuthGroups extends ShieldAuthGroups
 {
     public string $defaultGroup = 'owner';
@@ -31,8 +33,22 @@ class AuthGroups extends ShieldAuthGroups
         ],
     ];
 
+<<<<<<< HEAD
     // ไกต์ key และ template อยู่ใน Config\Rbac — ที่นี่ทิ้งว่างเพื่อไม่ให้ Shield ไปให้สิทธิ์จาก config
     public array $permissions = [];
+=======
+    public array $permissions = [
+        'platform.admins.view'   => 'ดูรายชื่อ platform admin',
+        'platform.admins.manage' => 'เชิญ/จัดการ platform admin',
+        'tenant.team.view'       => 'ดูทีม tenant',
+        'tenant.team.invite'     => 'เชิญสมาชิกทีม',
+    ];
+>>>>>>> 9ace1611a2f2dd4c1a217fa00924923e3fb1d479
 
-    public array $matrix = [];
+    public array $matrix = [
+        'superadmin' => ['platform.*', 'tenant.*'],
+        'admin'      => ['platform.admins.view'],
+        'owner'      => ['tenant.*'],
+        'staff'      => ['tenant.team.view'],
+    ];
 }
