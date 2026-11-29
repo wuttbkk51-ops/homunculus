@@ -177,6 +177,21 @@ class PermissionService
         $this->flush($userId, $tenantId);
     }
 
+    // โหลดชุด permission ลง cache ล่วงหน้า (เรียกตอน login)
+    public function preloadPermissions(\CodeIgniter\Shield\Entities\User $user, ?int $tenantId = null): void
+    {
+        if ($tenantId === null) {
+            try {
+                $tenantId = service('tenantContext')->tenantId();
+            } catch (\Throwable) {
+                // superadmin ไม่มี tenant — ข้าม preload
+                return;
+            }
+        }
+
+        $this->loadSet($user, $tenantId);
+    }
+
     // ล้าง cache ของ user (internal only)
     private function flush(?int $userId = null, ?int $tenantId = null): void
     {

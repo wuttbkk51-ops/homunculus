@@ -26,6 +26,9 @@ use CodeIgniter\HotReloader\HotReloader;
 // login สำเร็จ: ใส่ tenant ของ user ลง session (คนที่ไม่มี tenant เช่น superadmin จะข้าม)
 Events::on('login', static function ($user): void {
     service('tenantSession')->enterIfMember((int) $user->id);
+
+    // โหลด permission set ลง cache ล่วงหน้า (superadmin ไม่มี tenant จะข้าม)
+    service('permissions')->preloadPermissions($user);
 });
 
 Events::on('pre_system', static function (): void {
